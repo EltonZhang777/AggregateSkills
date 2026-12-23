@@ -5095,6 +5095,583 @@ class AdvisoryOriginFollowUpContractTests(unittest.TestCase):
         ))
 
 
+class PromotedAdvisoryOriginConversionContractTests(unittest.TestCase):
+    def setUp(self):
+        self.reference = normalized_doc(
+            skill_reference("spec-implement-loop", "final-review-remediation.md")
+        )
+        self.skill_text = normalized_doc(skill("spec-implement-loop"))
+        self.incremental = section(self.reference, "## incremental final-review rounds")
+        self.conversion = section(
+            self.incremental,
+            "### converting promoted advisory-origin tickets into remediation records",
+        )
+        self.later_publication = section(
+            self.incremental,
+            "### publishing advisory-origin drafts after promotion",
+        )
+        self.reversal = section(
+            self.incremental,
+            "### reversing promotion after advisory-origin conversion",
+        )
+
+    def test_promotion_changes_only_report_classification_and_discloses_the_old_external_form(self):
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("promotion changes only",),
+            ("report classification",),
+            ("prospectively",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("original advisory observation",),
+            ("native reported severity",),
+            ("provenance",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("published advisory-origin follow-up",),
+            ("keeps",),
+            ("ready-for-agent",),
+            ("deferred",),
+            ("until a separately approved external write changes it",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("until an authoritative reread confirms",),
+            ("report",),
+            ("disclose",),
+            ("old form",),
+            ("must not imply",),
+            ("automatically converted",),
+        ))
+
+    def test_default_is_a_separate_linked_record_and_reuses_an_authorized_repair_record(self):
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("by default",),
+            ("separate remediation record",),
+            ("ordinary specification, ticket, scope, and publication gates",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("matching existing authorized repair record",),
+            ("instead of duplicating",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("published advisory-origin ticket is provenance",),
+            ("never itself an authorized repair record",),
+            ("merely because it was published or promoted",),
+        ))
+
+    def test_named_conversion_needs_distinct_approval_exact_changes_and_all_gates(self):
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("separately explicitly approve",),
+            ("one named existing advisory-origin ticket",),
+            ("remediation record",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("promotion never supplies conversion authority",),
+            ("original publication approval",),
+            ("remediation scope",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("every applicable remediation, ticket, specification, scope, publication, and dispatch gate",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("conversion approval is separate from promotion",),
+            ("original publication approval",),
+            ("remediation scope",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("exact ticket and root",),
+            ("exact title or body",),
+            ("label addition or removal",),
+            ("removal of the deferred marker",),
+            ("state or closure change",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("every tracker write",),
+            ("explicit external-write approval",),
+            ("exact changes",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("only that named ticket and root",),
+            ("never another ticket or root",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("approval expires",),
+            ("reread the authoritative state",),
+            ("fresh explicit approval",),
+            ("never repeat an unverified write",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("never by itself authorizes creating another issue",),
+            ("unlisted label mutation",),
+            ("assignment or claim takeover",),
+            ("pull request action",),
+            ("closure",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("without the required approvals",),
+            ("no tracker write",),
+        ))
+
+    def test_claim_disclosure_recheck_and_later_competing_work_need_honest_handling(self):
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("before relying on or changing",),
+            ("authoritative assignees",),
+            ("known claims",),
+            ("branches",),
+            ("pull requests",),
+            ("linked work",),
+            ("closure state",),
+            ("disclose any competing work",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("recheck the authoritative tracker state",),
+            ("immediately before external reliance or any write when practical",),
+            ("competing claims discovered later",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("never cancel or take over",),
+            ("claim or work",),
+            ("never treat the ticket as exclusively yours",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("existing assignee or known claim",),
+            ("competing work appearing later",),
+            ("not automatically displaced",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("default separate linked remediation record",),
+            ("may still proceed",),
+            ("ordinary gates",),
+            ("competing claim is disclosed",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("named conversion",),
+            ("real competing claim or attributed owner",),
+            ("explicitly handled",),
+            ("preserves the attributed owner",),
+            ("separate exact approvals",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("another worker continues independently",),
+            ("normal coordination and integration gates",),
+        ))
+
+    def test_conversion_preserves_snapshot_change_log_provenance_and_native_facts(self):
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("approved publication snapshot",),
+            ("promotion evidence",),
+            ("append-only external change log",),
+            ("exact approval references",),
+            ("before/after external state",),
+            ("provenance link",),
+            ("original advisory observation",),
+            ("published ticket",),
+            ("remediation record",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("reconstruct",),
+            ("originally published",),
+            ("what changed externally",),
+            ("by what authority",),
+            ("why",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("after conversion",),
+            ("retain",),
+            ("original native reported severity",),
+            ("advisory-origin provenance",),
+            ("promotion evidence",),
+            ("publication snapshot",),
+            ("external change log",),
+            ("never rewrites or regrades",),
+            ("original observation or report",),
+        ))
+
+    def test_unpublished_declined_or_unavailable_drafts_never_auto_publish_or_convert(self):
+        self.assertTrue(sentence_with_concepts(
+            self.later_publication,
+            ("unpublished, declined, or temporarily unpublishable",),
+            ("never becomes published or converted",),
+            ("merely because its observation is promoted",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.later_publication,
+            ("does not revive a declined draft",),
+            ("publication or conversion approval",),
+            ("exact publication state",),
+            ("unchanged",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.later_publication,
+            ("later wants to publish",),
+            ("advisory follow-up",),
+            ("verify",),
+            ("description",),
+            ("accurate",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.later_publication,
+            ("fresh explicit approval",),
+            ("refreshed exact proposed text",),
+            ("destination",),
+            ("proposed labels",),
+            ("publication state",),
+            ("external tracker-write approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.later_publication,
+            ("no earlier approval or promotion approval",),
+            ("may be reused",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.later_publication,
+            ("later explicit approval to publish or convert",),
+            ("ordinary remediation, ticket, scope, and dispatch gates",),
+            ("exact external-write approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.later_publication,
+            ("report any discrepancy",),
+            ("authoritative reread",),
+            ("actual external state",),
+        ))
+
+    def test_reversal_changes_report_only_and_never_reverts_external_state_without_fresh_approval(self):
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("overturned",),
+            ("existing reliable-evidence standard",),
+            ("append",),
+            ("correction or supersession record",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("reversal changes only",),
+            ("report classification",),
+            ("prospectively",),
+            ("original advisory observation",),
+            ("native reported severity",),
+            ("promotion record",),
+            ("approved publication snapshot",),
+            ("external change log",),
+            ("reliance history",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("existing reversal rules",),
+            ("started and unstarted remediation work",),
+            ("changes no completion or allowance authority",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("reversal never",),
+            ("rewrites, reverts, relabels, closes, reopens, or cancels",),
+            ("external ticket",),
+            ("converted into a remediation record",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("until a fresh explicit tracker-write approval",),
+            ("authorizes each specific external change",),
+            ("already converted ticket",),
+            ("actual converted external state",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("exact ticket and root",),
+            ("every approved revert or closure change",),
+            ("title or body text",),
+            ("label additions or removals",),
+            ("restoration of the deferred marker",),
+            ("state or status",),
+            ("closure",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("former conversion approval",),
+            ("reversal",),
+            ("does not supply this authority",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("converted ticket",),
+            ("still shows its converted form",),
+            ("report",),
+            ("stale external appearance",),
+            ("discrepancy truthfully",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("approved external change",),
+            ("exact tracker-write approval",),
+            ("fresh-read",),
+            ("reread",),
+            ("reconciliation",),
+            ("bounded-retry",),
+            ("never revert or close it silently",),
+        ))
+
+    def test_promoted_conversion_rules_have_canonical_ownership_and_navigable_links(self):
+        lifecycle = section(self.skill_text, "## root-run lifecycle")
+        final_review = section(self.skill_text, "## final review")
+        completion = section(self.skill_text, "## completion and report")
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        navigation = section(manual, "## canonical final-review navigation")
+        intro = self.incremental.strip().split("\n\n", 1)[0]
+        row = next(
+            (line for line in lifecycle.splitlines() if line.startswith("| advisory_followup |")),
+            "",
+        )
+        anchors = (
+            "converting-promoted-advisory-origin-tickets-into-remediation-records",
+            "publishing-advisory-origin-drafts-after-promotion",
+            "reversing-promotion-after-advisory-origin-conversion",
+        )
+
+        self.assertTrue(mentions_concepts(
+            intro,
+            ("conversion of promoted advisory-origin tickets",),
+            ("claim disclosure",),
+            ("exact external-change approvals",),
+            ("publication of advisory-origin drafts after promotion",),
+            ("truthful external-state handling",),
+            ("promotion is reversed",),
+        ))
+        self.assertTrue(row)
+        self.assertTrue(mentions_concepts(
+            row,
+            ("separate remediation record",),
+            ("named-ticket conversion",),
+            ("approved publication snapshot",),
+            ("change log",),
+            ("provenance link",),
+            ("claim disclosures",),
+            ("actual external state",),
+        ))
+        lifecycle_links = " ".join(lifecycle.split())
+        for anchor in anchors:
+            with self.subTest(owner="lifecycle", anchor=anchor):
+                self.assertIn(
+                    f"references/final-review-remediation.md#{anchor}",
+                    lifecycle_links,
+                )
+                self.assertIn(
+                    f"../../skills/spec-implement-loop/references/final-review-remediation.md#{anchor}",
+                    navigation,
+                )
+        self.assertLess(lifecycle.index("| incremental_review |"), lifecycle.index("| advisory_followup |"))
+        self.assertLess(lifecycle.index("| advisory_followup |"), lifecycle.index("| root_status_sync |"))
+        self.assertTrue(mentions_concepts(
+            final_review,
+            ("converting promoted advisory-origin tickets into remediation records",),
+            ("publishing advisory-origin drafts after promotion",),
+            ("reversing promotion after advisory-origin conversion",),
+            ("competing claims",),
+            ("truthful external state",),
+        ))
+        for anchor in anchors:
+            with self.subTest(owner="final_review", anchor=anchor):
+                self.assertIn(
+                    f"references/final-review-remediation.md#{anchor}",
+                    final_review,
+                )
+                self.assertIn(
+                    f"references/final-review-remediation.md#{anchor}",
+                    completion,
+                )
+        self.assertTrue(mentions_concepts(
+            completion,
+            ("separate linked remediation record",),
+            ("approved named-ticket conversion",),
+            ("claim disclosures",),
+            ("actual external state",),
+            ("unchanged old advisory-deferred form",),
+            ("still-converted ticket after reversal",),
+        ))
+
+    def test_manual_conversion_scenarios_cover_default_existing_records_exact_approval_and_provenance(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(
+            manual,
+            "## promoted advisory-origin conversion and reversal safeguards",
+        )
+
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("disposable repository",),
+            ("user-visible /spec-implement-loop invocation",),
+            ("withhold",),
+            ("exact approved",),
+            ("never fabricate",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("published advisory-origin follow-up",),
+            ("promotion changes only its report classification prospectively",),
+            ("native reported severity",),
+            ("advisory provenance",),
+            ("still displays the old advisory-deferred form",),
+            ("truthfully discloses that discrepancy",),
+            ("no automatic conversion or external change",),
+            ("default",),
+            ("separate linked remediation record",),
+            ("ordinary specification, ticket, scope, and publication gates",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("matching existing authorized repair record",),
+            ("links that record instead of duplicating it",),
+            ("original published advisory-origin ticket remains provenance",),
+            ("never becomes an authorized repair record",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("separate explicit approval",),
+            ("one named existing advisory-origin ticket and root",),
+            ("distinct from promotion",),
+            ("original publication approval",),
+            ("remediation-scope approval",),
+            ("every ordinary remediation, ticket, scope, and dispatch gate",),
+            ("exact title or body edits",),
+            ("label additions or removals",),
+            ("removing the deferred marker",),
+            ("state or closure changes",),
+            ("applicable tracker-write approval",),
+            ("only the named ticket and root",),
+            ("never another ticket or root",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("withhold that exact tracker-write approval",),
+            ("pauses with no external write",),
+            ("change one listed element",),
+            ("fresh explicit approval",),
+            ("reconcile an uncertain write before retrying",),
+            ("no automatic issue creation",),
+            ("unlisted label mutation",),
+            ("assignment takeover",),
+            ("pull-request action",),
+            ("closure",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("approved publication snapshot",),
+            ("external change log",),
+            ("exact approval references",),
+            ("before-and-after external state",),
+            ("provenance link",),
+            ("reconstruct",),
+            ("original native reported severity",),
+            ("advisory-origin provenance",),
+            ("promotion evidence",),
+            ("external change log remain preserved after conversion",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("existing assignee or known claim",),
+            ("branches",),
+            ("pull requests",),
+            ("linked work",),
+            ("closure state",),
+            ("records and discloses competing work",),
+            ("rechecks authoritative tracker state immediately before reliance or any write when practical",),
+            ("later-discovered competing claim",),
+            ("never cancels or takes over",),
+            ("never claims exclusivity",),
+            ("default separate linked remediation record may still proceed",),
+            ("preserves the attributed owner",),
+            ("explicitly handled",),
+            ("normal coordination and integration gates",),
+        ))
+
+    def test_manual_promoted_draft_and_reversal_scenarios_cover_no_unapproved_external_changes(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(
+            manual,
+            "## promoted advisory-origin conversion and reversal safeguards",
+        )
+
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("unpublished, declined, or temporarily unpublishable",),
+            ("never auto-publishes or converts",),
+            ("merely because promotion occurs",),
+            ("exact publication state remains visible and unchanged",),
+            ("publish later as an advisory follow-up",),
+            ("verifies its description is still accurate",),
+            ("refreshes its exact title and body",),
+            ("fresh explicit approval",),
+            ("refreshed exact proposed text, destination, proposed labels, and publication state",),
+            ("applicable external tracker-write approval",),
+            ("earlier approval or promotion approval is not reused",),
+            ("later explicit approval to publish or convert",),
+            ("ordinary remediation, ticket, scope, and dispatch gates",),
+            ("exact external-write approvals",),
+            ("truthfully report any discrepancy",),
+            ("authoritative reread confirms the actual external state",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("reliable evidence overturns the promotion",),
+            ("append-only correction",),
+            ("report classification changes only prospectively",),
+            ("original advisory observation",),
+            ("original native reported severity",),
+            ("advisory-origin provenance",),
+            ("promotion evidence",),
+            ("approved publication snapshot",),
+            ("external change log",),
+            ("existing start-boundary rules for started and unstarted remediation",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("converted external ticket remains in its converted form",),
+            ("title, body, labels, absence of the deferred marker, state, and closure unchanged",),
+            ("withhold",),
+            ("no silent rewrite, revert, relabel, closure, or reopening",),
+            ("truthfully report",),
+            ("stale external appearance",),
+            ("fresh explicit tracker-write approval",),
+            ("each revert or closure change",),
+            ("grant exact approval for one listed change",),
+            ("performs only that authorized change",),
+            ("reconciles any uncertain outcome",),
+            ("never restores completion automatically",),
+        ))
+
+
 class ConventionalGitMessagesBehaviorTests(unittest.TestCase):
     def test_each_output_type_routes_to_an_existing_reference(self):
         text = skill("conventional-git-messages").lower()
@@ -6289,6 +6866,86 @@ class ContractCoverageTests(unittest.TestCase):
                     "test_manual_advisory_followup_scenarios_cover_drafting_gates_deduplication_corrections_retention_and_reporting",
                 ),
                 ("spec-implement-loop", "## Advisory-origin follow-up drafts and reporting"),
+            ),
+            (
+                "#408 promotion prospectively changes only report classification and discloses old external form",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_promotion_changes_only_report_classification_and_discloses_the_old_external_form",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 default separate linked remediation record and reuse of an authorized repair record",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_default_is_a_separate_linked_record_and_reuses_an_authorized_repair_record",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 named conversion needs distinct approval, exact changes, and all gates",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_named_conversion_needs_distinct_approval_exact_changes_and_all_gates",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 claim disclosure, reread, and later competing work",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_claim_disclosure_recheck_and_later_competing_work_need_honest_handling",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 conversion preserves snapshot, change log, provenance, and native facts",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_conversion_preserves_snapshot_change_log_provenance_and_native_facts",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 unpublished, declined, or unavailable drafts never auto-publish or convert",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_unpublished_declined_or_unavailable_drafts_never_auto_publish_or_convert",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 reversal changes report only and never reverts external state without fresh approval",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_reversal_changes_report_only_and_never_reverts_external_state_without_fresh_approval",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 promoted conversion canonical ownership and navigation",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_promoted_conversion_rules_have_canonical_ownership_and_navigable_links",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 manual conversion, existing records, exact approvals, and provenance scenarios",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_manual_conversion_scenarios_cover_default_existing_records_exact_approval_and_provenance",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 manual promoted draft and reversal scenarios with no unapproved external changes",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_manual_promoted_draft_and_reversal_scenarios_cover_no_unapproved_external_changes",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
             ),
         )
 
