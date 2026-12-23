@@ -3156,6 +3156,349 @@ class IncrementalFinalReviewContractTests(unittest.TestCase):
             ("claims to resolve a historical finding",), ("not evidence of resolution",),
         ))
 
+    def test_historical_reports_findings_and_repeats_remain_in_an_append_only_ledger(self):
+        history = section(self.incremental, "### historical finding ledger and preservation")
+
+        self.assertTrue(sentence_with_concepts(
+            history, ("original complete track report",), ("advisory observation",),
+            ("track identity",), ("route order",), ("native content",), ("report context",),
+            ("finding order",), ("native reported severity",), ("rationale",),
+            ("immutable", "unchanged", "verbatim"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            history, ("historical finding ledger",), ("append-only",),
+            ("stable identity",), ("stable links",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            history, ("never",), ("competing report authority", "competing authority"),
+            ("native reports",), ("sole authority",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            history, ("incremental mode",), ("never",), ("deletes",), ("downgrades",),
+            ("reclassifies",), ("forgets",), ("historical finding",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            history, ("later complete report", "later report"), ("repeats", "recurs", "recurrence"),
+            ("new sighting",), ("linked", "stable link"), ("prior finding",),
+            ("new report",), ("evidence",), ("intact",), ("separately",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            history, ("never",), ("deduplicat", "delete", "overwrit", "merg"),
+            ("earlier report", "earlier sighting", "earlier evidence"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            history, ("historical p2",), ("remain", "stay"), ("ordinary deferred tickets",),
+            ("never", "not"), ("resolved",), ("reclassif", "downgrad"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            history, ("advisory observations",), ("outside the finding ledger",),
+            ("preserved separately",),
+        ))
+
+    def test_historical_p0_p1_resolution_requires_all_three_recorded_conditions(self):
+        resolution = section(self.incremental, "### resolution evidence and recurrence")
+
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("historical p0/p1",), ("resolved only when",), ("all three conditions",),
+            ("stable identity",), ("never",), ("one or two", "generic clean delta"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("approved remediation fix", "approved fix"), ("included in",),
+            ("reviewed incremental delta",), ("frozen commit set",), ("net diff",),
+            ("actually reviewed",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("complete incremental routed review",), ("exact frozen delta",),
+            ("explicitly confirms",), ("reviewed candidate",), ("resolves the finding", "fix resolves"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("claim", "remediation claim", "silence"),
+            ("not confirmation", "not evidence"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("cumulative root final verification passes",), ("whole accumulated root state",),
+            ("not only the delta", "not merely the delta", "not only the changed delta"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("append",), ("resolution evidence",), ("historical finding ledger",),
+            ("stable identity",), ("provenance",), ("confirming report",),
+            ("reviewed candidate",), ("verification result",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("never edits", "never rewrites"), ("original report",),
+            ("original reported severity", "native reported severity", "finding's original reported severity"),
+            ("rationale",),
+        ))
+
+    def test_missing_resolution_evidence_leaves_a_historical_p0_p1_unresolved(self):
+        resolution = section(self.incremental, "### resolution evidence and recurrence")
+
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("until all three",), ("remains unresolved",),
+            ("continues to block incremental closure",), ("even when",), ("clean",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("fix reviewed without explicit confirmation",),
+            ("confirmation for a fix outside the reviewed delta", "fix outside the reviewed delta"),
+            ("confirmation without passing cumulative verification",),
+            ("cannot append resolution evidence", "no resolution evidence"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("missing",), ("failed",), ("not run",), ("incomplete",),
+            ("stale",), ("unverified",), ("not a pass", "cannot pass"),
+        ))
+
+    def test_confirmed_resolution_stays_effective_until_reliable_recurrence_or_invalidation(self):
+        resolution = section(self.incremental, "### resolution evidence and recurrence")
+
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("confirmed resolution",), ("remains effective", "stays effective"),
+            ("later closure",), ("does not require",), ("unchanged",), ("re-reviewed",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("only when", "unless"), ("reliable",), ("traceable",),
+            ("tied to that finding",), ("recurrence",), ("invalidation",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("complete incremental",), ("report",),
+            ("reports the finding again", "reports the same finding again", "recurrence"),
+            ("resolves", "resolution", "fix"), ("invalidation", "does not resolve", "not resolved", "again"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("reproduced cumulative",), ("final-verification failure",),
+            ("tied to", "relevant to"), ("finding",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("unsupported assertion",), ("speculation",),
+            ("stale",), ("incomplete",), ("unresolved dispute",),
+            ("not sufficient", "not enough", "insufficient"), ("evidence",),
+        ))
+
+    def test_reopened_or_invalidated_resolution_is_appended_without_erasing_history(self):
+        resolution = section(self.incremental, "### resolution evidence and recurrence")
+
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("append",), ("linked reopened", "reopened or currently-unresolved"),
+            ("without erasing", "without deleting", "never erases"),
+            ("earlier resolution", "prior resolution"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("earlier resolution", "prior resolution"),
+            ("preserved", "remains historical"),
+            ("currently reopened", "currently unresolved", "no longer supports closure"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("only fresh", "fresh appended resolution"),
+            ("all three conditions",), ("currently resolved",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("evidence alone",), ("starts no",), ("remediation",),
+            ("verification",), ("review",), ("consumes no",), ("empty-delta",),
+        ))
+        self.assertTrue(mentions_concepts(
+            resolution, ("separate approval",), ("incremental round eligibility and dispatch",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("later rounds", "unchanged old work"),
+            ("never clears", "never clear", "does not clear", "do not clear", "cannot clear"),
+            ("reopened", "currently unresolved"),
+        ))
+
+    def test_incremental_closure_requires_the_full_conjunction_and_separate_completion_approval(self):
+        closure = section(self.incremental, "### incremental closure gate and truthful states")
+
+        self.assertTrue(sentence_with_concepts(
+            closure, ("incremental closure",), ("only when",),
+            ("existing applicable completion condition",), ("all of the following",),
+            ("hold",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("every routed track report",), ("current frozen delta",),
+            ("complete and current",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("no unhandled current p0/p1",), ("frozen delta",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("every historical p0/p1",), ("appended resolution evidence",),
+            ("all three conditions",), ("none is currently reopened",), ("unresolved",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("full cumulative root final verification",), ("whole accumulated root state",),
+            ("not only the delta", "not merely the delta"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("p2 findings",), ("current and historical",),
+            ("ordinary deferred tickets",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("conjunctive", "all hold"), ("clean delta alone",),
+            ("never",), ("substitute",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("root status synchronization",), ("task-start grant",),
+            ("retry",), ("separate explicit",), ("root completion approval", "root_checkpoint"),
+            ("never",), ("substitutes", "substitute", "never itself"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("do not require", "never require"), ("fresh full review",),
+            ("unchanged accumulated code",), ("merely to enter", "merely to close"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("original complete", "original reports"), ("preserved",),
+            ("current delta reports",), ("appended resolution evidence",),
+            ("cumulative",), ("verification",),
+        ))
+
+    def test_complete_clean_delta_with_unresolved_history_is_reported_truthfully(self):
+        closure = section(self.incremental, "### incremental closure gate and truthful states")
+
+        self.assertTrue(sentence_with_concepts(
+            closure, ("complete and clean",), ("for that delta", "for the frozen delta"),
+            ("historical p0/p1",), ("unresolved", "reopened"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("do not", "never"), ("label", "mark"),
+            ("delta report incomplete",), ("root as complete",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("root and loop",), ("remain incomplete",),
+            ("waiting for approval",), ("blocked for the specific cause", "specific cause"),
+            ("name each missing condition",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("do not synchronize", "never synchronize"), ("root status",), ("completed",),
+            ("do not dispatch", "never dispatch"), ("empty-delta",),
+        ))
+        self.assertTrue(mentions_concepts(
+            closure, ("missing approval or evidence",), ("stop",),
+            ("without consuming a slot or assigning a round number",),
+        ))
+
+    def test_stale_partial_and_per_root_exception_paths_cannot_waive_unresolved_history(self):
+        closure = section(self.incremental, "### incremental closure gate and truthful states")
+
+        self.assertTrue(mentions_concepts(
+            closure, ("stale",), ("failed",), ("blocked",), ("missing",), ("incomplete",),
+            ("partial",), ("cannot pass",), ("complete pass",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("partial-mode approval", "per-root exception"),
+            ("never waives", "never waive", "cannot waive", "does not waive"),
+            ("unresolved or reopened historical p0/p1", "unresolved historical p0/p1"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("per-root exception",), ("does not make",),
+            ("one-track partial review complete or passing", "partial review complete or passing"),
+            ("only when",), ("every historical p0/p1",),
+            ("currently resolved",), ("appended evidence",), ("none is reopened", "none reopened"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("historical p0/p1",), ("blocks root status synchronization",),
+            ("that path as well", "as well"),
+        ))
+
+    def test_historical_closure_rules_have_canonical_owner_and_navigable_links(self):
+        lifecycle = section(self.skill_text, "## root-run lifecycle")
+        final_review = section(self.skill_text, "## final review")
+        completion_gate = section(self.reference, "## completion gate")
+        intro = self.incremental.split("### incremental-review envelope authorization", 1)[0]
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        manual_navigation = section(manual, "## canonical final-review navigation")
+        lifecycle_links = " ".join(lifecycle.split())
+
+        for anchor in (
+            "historical-finding-ledger-and-preservation",
+            "resolution-evidence-and-recurrence",
+            "incremental-closure-gate-and-truthful-states",
+        ):
+            self.assertIn(
+                f"references/final-review-remediation.md#{anchor}",
+                lifecycle_links,
+            )
+            self.assertIn(
+                f"../../skills/spec-implement-loop/references/final-review-remediation.md#{anchor}",
+                manual_navigation,
+            )
+
+        self.assertTrue(sentence_with_concepts(
+            intro, ("section owns",), ("historical finding",), ("resolution evidence",),
+            ("recurrence",), ("incremental closure",), ("truthful states",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            final_review, ("sole normative source",), ("historical finding",),
+            ("resolution",), ("recurrence",), ("incremental closure",), ("completion gate",),
+        ))
+        self.assertIn(
+            "references/final-review-remediation.md#incremental-final-review-rounds",
+            final_review,
+        )
+        self.assertTrue(sentence_with_concepts(
+            completion_gate, ("ordinary full round",), ("current complete review",),
+            ("p2",), ("final verification",), ("separate root completion checkpoint",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            completion_gate, ("incremental round",), ("historical p0/p1",),
+            ("incremental closure gate",), ("appended evidence",), ("none is reopened", "none reopened"),
+        ))
+
+    def test_manual_historical_resolution_and_incremental_closure_scenarios_cover_obligations(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(manual, "## incremental final-review rounds")
+
+        self.assertTrue(mentions_concepts(
+            scenario, ("original complete track report",), ("advisory observation",),
+            ("immutable",), ("track identity",), ("route order",), ("native content",),
+            ("report context",), ("finding order",), ("native reported severity",),
+            ("rationale",), ("append-only",), ("stable identity",), ("sole authority",),
+            ("linked",), ("new sighting",), ("separate evidence",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario, ("historical p2",), ("ordinary deferred tickets",), ("never",),
+            ("resolved",), ("advisory",), ("outside the finding ledger",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario, ("approved fix",), ("reviewed incremental delta",),
+            ("explicitly confirms",), ("reviewed candidate",),
+            ("cumulative root final verification",), ("whole accumulated root state",),
+            ("missing explicit confirmation",), ("generic clean",), ("not evidence",),
+            ("failed",), ("not run",), ("cannot append resolution evidence"),
+            ("appended resolution evidence",), ("stable identity",), ("provenance",),
+            ("confirming report",), ("originals",), ("unchanged",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario, ("unsupported assertion",), ("unresolved dispute",),
+            ("not sufficient",), ("complete incremental report",), ("recurrence",),
+            ("reproduced cumulative",), ("final-verification failure",),
+            ("linked reopened",), ("currently-unresolved",), ("earlier resolution",),
+            ("preserved",), ("fresh appended resolution evidence",),
+            ("all three conditions",), ("unchanged old work",), ("never clear",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario, ("complete and clean",), ("frozen delta",), ("historical p0/p1",),
+            ("root remains incomplete",), ("waiting for approval",), ("blocked",),
+            ("specific cause",), ("do not synchronize", "does not synchronize", "without synchronizing"),
+            ("empty-delta",), ("evidence alone starts no work",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario, ("delta report incomplete", "report itself incomplete"),
+            ("conjunctive", "all closure conditions"), ("current frozen delta",),
+            ("no unhandled current p0/p1",), ("none is reopened",),
+            ("full cumulative root final verification",), ("ordinary deferred tickets",),
+            ("task-start grant",), ("separate",), ("root completion approval", "root checkpoint"),
+            ("unchanged accumulated code",), ("fresh full review",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario, ("stale",), ("failed",), ("blocked",), ("missing",), ("incomplete",),
+            ("partial",), ("cannot pass",), ("never waives", "cannot waive"),
+            ("unresolved or reopened historical p0/p1",),
+            ("per-root exception",), ("complete or passing",), ("existing constraints",),
+        ))
+
 
 class ConventionalGitMessagesBehaviorTests(unittest.TestCase):
     def test_each_output_type_routes_to_an_existing_reference(self):
@@ -4029,6 +4372,86 @@ class ContractCoverageTests(unittest.TestCase):
                 (
                     IncrementalFinalReviewContractTests,
                     "test_manual_incremental_scenarios_cover_authorized_denied_withdrawn_amended_and_retried_paths",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 immutable historical ledger and linked repeats",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_historical_reports_findings_and_repeats_remain_in_an_append_only_ledger",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 three-condition resolution evidence",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_historical_p0_p1_resolution_requires_all_three_recorded_conditions",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 missing resolution evidence",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_missing_resolution_evidence_leaves_a_historical_p0_p1_unresolved",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 confirmed resolution persistence",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_confirmed_resolution_stays_effective_until_reliable_recurrence_or_invalidation",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 appended reopening without erasure",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_reopened_or_invalidated_resolution_is_appended_without_erasing_history",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 incremental closure conjunction",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_incremental_closure_requires_the_full_conjunction_and_separate_completion_approval",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 truthful clean delta with unresolved history",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_complete_clean_delta_with_unresolved_history_is_reported_truthfully",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 stale and partial paths cannot waive history",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_stale_partial_and_per_root_exception_paths_cannot_waive_unresolved_history",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 historical closure canonical ownership and navigation",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_historical_closure_rules_have_canonical_owner_and_navigable_links",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 historical resolution and closure manual scenarios",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_manual_historical_resolution_and_incremental_closure_scenarios_cover_obligations",
                 ),
                 ("spec-implement-loop", "## Incremental final-review rounds"),
             ),
