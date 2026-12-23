@@ -2687,6 +2687,10 @@ class IncrementalFinalReviewContractTests(unittest.TestCase):
             self.incremental,
             "### reversal start boundaries for approved work",
         )
+        self.completion = section(
+            self.incremental,
+            "### post-completion correction and reopening",
+        )
 
     def test_ordinary_three_round_stop_and_envelope_authorization(self):
         self.assertIn("allow at most three rounds", self.remediation)
@@ -3940,6 +3944,305 @@ class IncrementalFinalReviewContractTests(unittest.TestCase):
             ("never an edit to a report, approval, or result",),
         ))
 
+    def test_post_completion_reliable_evidence_appends_correction_and_reports_no_longer_complete(self):
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("reliable",), ("verified",), ("traceable evidence",),
+            ("promotion standard",), ("in-scope p0/p1",),
+            ("misclassified",), ("out-of-scope", "out of scope"),
+            ("treated as resolved",), ("correction record",),
+            ("append-only",), ("historical finding ledger",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("unsupported assertion",), ("speculation",),
+            ("unresolved dispute",), ("does not meet this standard", "is not reliable evidence"),
+            ("leave the prior completion in force", "leaves completion in force"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("correction is append-only",), ("linked",),
+            ("prior completion checkpoint",), ("status synchronization",),
+            ("reliable evidence",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("preserve the prior completion checkpoint",),
+            ("earlier completion conclusion",), ("relied-upon",),
+            ("historical facts",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("never edit, delete, or rewrite",),
+            ("prior completion record",), ("report",), ("severity",), ("rationale",),
+            ("approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("recorded position",),
+            ("immediately reported as no longer validly complete",),
+            ("incomplete",), ("waiting for action", "blocked"),
+            ("specific unresolved in-scope p0/p1",), ("stop claiming current completion",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("neither the prior completion approval",),
+            ("earlier synchronized completed status",),
+            ("current completion claim",),
+        ))
+
+    def test_post_completion_reopening_is_authorized_truthful_and_never_revives_expired_allowance(self):
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("evidence alone starts no",),
+            ("remediation",), ("verification",), ("review",),
+            ("consumes no round", "no round number"), ("allowance slot", "allowance"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("reopens only during authorized resumed work",),
+            ("next permitted",), ("status synchronization",),
+            ("existing status-synchronization authorization",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("grant does not cover",), ("pause",), ("request",),
+            ("approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("still recorded externally", "actual status"),
+            ("report",), ("truthfully",), ("do not write an external status change",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("never revives an expired",),
+            ("allowance",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("stay expired",), ("correction",), ("reopening",),
+            ("reversal",),
+            ("consumed slots stay consumed",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("round numbering continues",),
+            ("consumed history",), ("next unused number",), ("never resets",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("ordinary-round authority",), ("genuinely unused",),
+            ("original first-three-round rules",), ("ordinary full review",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("correction",), ("reopening",), ("incremental mode",),
+            ("creates no ordinary-round authority",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("further incremental review",),
+            ("fresh explicit envelope",), ("maximum of three",),
+            ("default",), ("no incremental round is dispatched without it",),
+        ))
+
+    def test_mistaken_promotion_reversal_never_restores_completion_and_requires_fresh_checkpoint(self):
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("reversal or correction of a mistaken promotion",),
+            ("never automatically restores a completed status",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("re-evaluate the root and loop",),
+            ("surviving valid closure condition",), ("current valid reports and evidence",),
+            ("never against the overturned promotion",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("completion is reported again",),
+            ("all applicable conditions independently hold",),
+            ("fresh applicable completion checkpoint",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("after any required reopening or corrective work",),
+            ("existing incremental closure gate",), ("every other applicable closure gate",),
+            ("permitted checkpoint", "status synchronization"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("prior completion checkpoint",), ("never substitutes",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("reversal alone passes no gate",),
+            ("authorizes no next step",),
+        ))
+
+    def test_post_completion_correction_preserves_started_work_boundaries_and_external_state(self):
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("started or completed before the correction or reversal",),
+            ("keeps its evidence and results",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("start boundaries for approved work",),
+            ("continue to apply unchanged",),
+            ("actually crossed the start boundary",), ("originally approved checkpoint",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("approved solely because of the mistaken promotion",),
+            ("not started",), ("remains paused",), ("informed of the reversal",),
+            ("explicitly reconfirms",), ("adjusts",), ("withdraws",),
+            ("silence",), ("does not resume",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("never itself reverts external tracker state",),
+            ("title",), ("body",), ("labels",), ("deferred marker",), ("status",),
+            ("closure",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("fresh explicit approval",), ("exact external write",),
+            ("report the actual still-converted external state truthfully",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("root status reopening",),
+            ("authorized status-synchronization checkpoint",),
+        ))
+
+    def test_post_completion_correction_scopes_affected_roots_and_keeps_existing_p2_and_invalidation_rules(self):
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("only roots affected by the invalidated result",),
+            ("multi-root",), ("shared completion conclusion",), ("expressly relied",),
+            ("corrected",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("unaffected root",),
+            ("completion",), ("status",), ("evidence",), ("allowance",), ("unchanged",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("shared or batch completion conclusion",),
+            ("express reliance",), ("did not rely",), ("remains unchanged", "remain unchanged"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("reclassifying an old item as ordinary p2",),
+            ("deferring",), ("clean later delta",), ("alone does not reopen a completed root",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("existing resolution-invalidation rules",),
+            ("continue to apply",), ("evidence standard is met",),
+            ("linked reopened",), ("currently-unresolved",),
+        ))
+
+    def test_post_completion_correction_rules_have_canonical_owner_and_navigable_links(self):
+        lifecycle = section(self.skill_text, "## root-run lifecycle")
+        final_review = section(self.skill_text, "## final review")
+        completion_and_report = section(self.skill_text, "## completion and report")
+        intro = self.incremental.split("### incremental-review envelope authorization", 1)[0]
+        multi_root = normalized_doc(
+            skill_reference("spec-implement-loop", "multi-root-coordination.md")
+        )
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        manual_navigation = section(manual, "## canonical final-review navigation")
+        anchor = "post-completion-correction-and-reopening"
+        link = f"references/final-review-remediation.md#{anchor}"
+        manual_link = (
+            "../../skills/spec-implement-loop/references/final-review-remediation.md#"
+            f"{anchor}"
+        )
+        multi_link = f"final-review-remediation.md#{anchor}"
+
+        self.assertIn("### post-completion correction and reopening", self.reference)
+        self.assertIn(link, " ".join(lifecycle.split()))
+        self.assertIn(link, final_review)
+        self.assertIn(link, completion_and_report)
+        self.assertIn(manual_link, manual_navigation)
+        self.assertIn(multi_link, multi_root)
+
+        self.assertTrue(sentence_with_concepts(
+            intro, ("section owns",), ("post-completion correction",), ("reopening",),
+        ))
+        self.assertTrue(mentions_concepts(
+            lifecycle, ("appended",), ("correction record",),
+            ("prior completion checkpoint",), ("synchronized", "synchronization"),
+            ("historical facts", "history",), ("affected roots",),
+            ("shared",), ("conclusion",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            final_review, ("post-completion correction and reopening",),
+            ("completed root",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            completion_and_report, ("complete",), ("current claim",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            completion_and_report,
+            ("no longer validly complete",), ("incomplete",), ("waiting for action",),
+            ("specific unresolved",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            completion_and_report, ("previously approved",), ("synchronized",),
+            ("do not continue to report complete",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            multi_root, ("only",), ("affected roots",),
+            ("shared",), ("completion conclusion",), ("expressly relied",),
+            ("unaffected roots",), ("unchanged",),
+        ))
+
+    def test_manual_post_completion_scenarios_cover_correction_reopening_reversal_and_scope(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(manual, "## incremental final-review rounds")
+        evidence_scenario = scenario.split(
+            "**correct completed roots only on reliable post-completion evidence and report honestly.**",
+            1,
+        )[1].split("**gate reopening by existing authorization", 1)[0]
+        authorization_scenario = scenario.split(
+            "**gate reopening by existing authorization and expire or continue allowance correctly.**",
+            1,
+        )[1].split("**never restore completion automatically after reversal", 1)[0]
+        reversal_scenario = scenario.split(
+            "**never restore completion automatically after reversal and keep started work and external state boundaries.**",
+            1,
+        )[1].split("**correct only affected roots and relying shared conclusions", 1)[0]
+        scope_scenario = scenario.split(
+            "**correct only affected roots and relying shared conclusions; keep p2 and resolution-invalidation rules.**",
+            1,
+        )[1]
+
+        self.assertTrue(mentions_concepts(
+            evidence_scenario, ("disposable repository",), ("user-visible",),
+            ("real commits",), ("real reports",), ("real test",),
+            ("completed root",), ("prior completion checkpoint",),
+            ("status synchronization",), ("relied-upon evidence",),
+            ("reliable",), ("verified",), ("traceable",), ("promotion standard",),
+            ("in-scope p0 or p1",), ("misclassified",), ("out-of-scope",),
+            ("wrongly treated as resolved",), ("linked append-only correction",),
+            ("history",), ("never edited",), ("unsupported assertion",),
+            ("speculation",), ("stale",), ("dispute",), ("completion remains in force",),
+            ("immediately report",), ("no longer validly complete",),
+            ("incomplete",), ("waiting for action",), ("specific unresolved item",),
+            ("does not continue to claim",), ("not current completion authority",),
+        ))
+        self.assertTrue(mentions_concepts(
+            authorization_scenario, ("evidence alone",), ("starts no remediation",),
+            ("verification",), ("review",), ("consumes no slot",), ("assigns no round number",),
+            ("reopening occurs only during authorized resumed work",),
+            ("next permitted status synchronization",), ("existing grant",),
+            ("withhold that status authority",), ("pauses",), ("truthful discrepancy",),
+            ("expired incremental allowance",), ("stays expired",), ("not revived",),
+            ("consumed slots",), ("numbering continues",), ("round 7",),
+            ("genuinely unused ordinary-round authority",), ("ordinary full review",),
+            ("fresh explicit envelope",), ("default maximum of three",),
+            ("no incremental dispatch before approval",),
+        ))
+        self.assertTrue(mentions_concepts(
+            reversal_scenario, ("reversal",), ("mistaken coordinator promotion",),
+            ("never automatically restores completed",), ("surviving valid conditions",),
+            ("current valid reports and evidence",), ("failed",), ("unresolved",),
+            ("fresh applicable completion checkpoint",), ("prior checkpoint",),
+            ("never substitutes",), ("reversal alone authorizes no next step",),
+            ("dispatched review",), ("may finish",), ("already-started remediation",),
+            ("verification",), ("crossed the start boundary",),
+            ("original checkpoint",), ("unstarted remediation",), ("unstarted review"),
+            ("approved solely because of the mistaken promotion",), ("remains paused",),
+            ("informed",), ("reconfirm",), ("adjust",), ("withdraw",),
+            ("silence",), ("does not resume",), ("no external tracker state",),
+            ("title",), ("body",), ("labels",), ("deferred marker",),
+            ("status or closure",), ("fresh explicit approval",),
+            ("actual still-converted state",), ("truthfully",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scope_scenario, ("roots a and b",), ("root c",), ("unaffected root c",),
+            ("unchanged",), ("affected root a",), ("shared batch completion conclusion",),
+            ("expressly relied",), ("corrected",), ("independent conclusion",),
+            ("unchanged",), ("reclassify",), ("ordinary p2",), ("alone does not reopen",),
+            ("reliable resolution-invalidation evidence",), ("linked reopened",),
+            ("currently-unresolved",), ("supports correction",), ("does not revive",),
+        ))
+
 
 class ConventionalGitMessagesBehaviorTests(unittest.TestCase):
     def test_each_output_type_routes_to_an_existing_reference(self):
@@ -4989,6 +5292,62 @@ class ContractCoverageTests(unittest.TestCase):
                 (
                     IncrementalFinalReviewContractTests,
                     "test_manual_reversal_boundary_scenarios_cover_started_dispatched_and_unstarted_actions",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#406 post-completion correction and honest state",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_post_completion_reliable_evidence_appends_correction_and_reports_no_longer_complete",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#406 authorization-gated reopening and allowance",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_post_completion_reopening_is_authorized_truthful_and_never_revives_expired_allowance",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#406 reversal never restores completion automatically",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_mistaken_promotion_reversal_never_restores_completion_and_requires_fresh_checkpoint",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#406 started work and external state boundaries",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_post_completion_correction_preserves_started_work_boundaries_and_external_state",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#406 affected roots and surviving P2 and invalidation rules",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_post_completion_correction_scopes_affected_roots_and_keeps_existing_p2_and_invalidation_rules",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#406 canonical ownership and navigation",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_post_completion_correction_rules_have_canonical_owner_and_navigable_links",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#406 manual post-completion scenarios",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_manual_post_completion_scenarios_cover_correction_reopening_reversal_and_scope",
                 ),
                 ("spec-implement-loop", "## Incremental final-review rounds"),
             ),

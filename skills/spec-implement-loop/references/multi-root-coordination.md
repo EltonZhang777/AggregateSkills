@@ -41,3 +41,5 @@ An incremental-review envelope for named roots follows the canonical [incrementa
 ## 6. Complete the batch
 
 The batch stays open until every selected root has reached its completion checkpoint and root close. Confirm each root's acceptance, required reviews, and status synchronization through the main skill's [completion and report procedure](../SKILL.md#completion-and-report); then report the batch complete.
+
+When reliable corrective evidence under the canonical [post-completion correction and reopening](final-review-remediation.md#post-completion-correction-and-reopening) invalidates a completed root, correct only affected roots and any multi-root, batch, or shared completion conclusion that expressly relied on the invalidated result; unaffected roots, and any independent conclusion that did not rely on it, remain unchanged. Report any such shared or batch completion conclusion as no longer validly complete until the affected root is corrected through the canonical reopening and completion rules. Correction never revives an expired allowance or restarts unaffected roots.
