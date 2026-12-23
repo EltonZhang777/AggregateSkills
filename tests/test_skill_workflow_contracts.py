@@ -2675,6 +2675,18 @@ class IncrementalFinalReviewContractTests(unittest.TestCase):
             self.incremental,
             "### causal attribution and advisory observations",
         )
+        self.promotion = section(
+            self.incremental,
+            "### promotion of advisory observations into findings",
+        )
+        self.reversal = section(
+            self.incremental,
+            "### reversal and supersession of coordinator promotions",
+        )
+        self.boundary = section(
+            self.incremental,
+            "### reversal start boundaries for approved work",
+        )
 
     def test_ordinary_three_round_stop_and_envelope_authorization(self):
         self.assertIn("allow at most three rounds", self.remediation)
@@ -3497,6 +3509,435 @@ class IncrementalFinalReviewContractTests(unittest.TestCase):
             ("partial",), ("cannot pass",), ("never waives", "cannot waive"),
             ("unresolved or reopened historical p0/p1",),
             ("per-root exception",), ("complete or passing",), ("existing constraints",),
+        ))
+
+
+    def test_later_reports_and_coordinator_evidence_can_promote_preserved_advisories(self):
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("only in one of two recorded ways",),
+            ("later complete routed report",), ("coordinator appends a promotion",),
+            ("native reported severity",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("coordinator promotion is permitted only",),
+            ("already has a native reported severity",),
+            ("ungraded observation",), ("never receives a coordinator-assigned severity",),
+            ("only when a complete reviewer finding",), ("current finding with that severity",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion,
+            ("later complete routed report that reports a preserved advisory observation as a current incremental finding",),
+            ("native attribution",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("linked classification event",), ("citing that report",),
+            ("native reported severity",), ("neither the coordinator",),
+            ("assigns a different one",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("generic mention",),
+            ("partial, stale, failed, or incomplete report",), ("never converts it",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("coordinator may append a promotion only when",),
+            ("recorded reliable, traceable evidence",), ("current-finding basis",),
+            ("approved delta introduced the defect or materially increased its exposure",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("reliable evidence is specific",),
+            ("reproducible or independently verifiable",), ("provenance",),
+            ("native track report",), ("approved delta",),
+            ("reproduced cumulative root final-verification failure causally tied to the approved delta",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("prospective, linked classification event",),
+            ("not a new review report",), ("regrade",), ("rewrite",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("never alter the original advisory text",),
+            ("native reported severity",), ("rationale",), ("evidence",),
+            ("finding order",), ("any original report",),
+            ("native attribution",), ("source report",), ("remain visible",),
+        ))
+
+    def test_ungraded_observations_and_unresolved_disputes_never_promote_or_resolve(self):
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("ungraded observation",),
+            ("never receives a coordinator-assigned severity",),
+            ("acquires a severity only when a complete reviewer finding",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("unsupported assertion",), ("speculation",),
+            ("genuinely unresolved causal dispute",), ("not reliable evidence",),
+            ("only as a dispute",), ("do not promote",), ("assign it a severity",),
+            ("count it as resolved",), ("closure blocker",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("evidence or a dispute alone",),
+            ("starts no remediation, verification, or review",), ("not approval",),
+        ))
+
+    def test_promoted_findings_follow_native_p0_p1_blocking_and_p2_deferral(self):
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("promoted native p0/p1",), ("current unhandled finding",),
+            ("stop the loop",), ("block closure",), ("do not synchronize",),
+            ("separate user remediation approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("incremental-review envelope",),
+            ("previous remediation approval",), ("never authorizes",), ("repair",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("promoted native p2",), ("ordinary deferred finding",),
+            ("low-priority deferred ticket",), ("existing deferral rules",),
+            ("never counted as resolved",), ("regraded",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("promotion never invents or changes a severity",),
+            ("native reported severity",), ("exactly as reported",),
+        ))
+
+    def test_reliable_evidence_reverses_only_coordinator_promotions_and_preserves_independent_reports(self):
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("only a coordinator-applied promotion",),
+            ("causal basis",), ("can be reversed under this rule",),
+            ("complete routed report",), ("never withdrawn by coordinator reversal",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("linked correction or supersession event",),
+            ("recorded reliable, traceable evidence",),
+            ("same or higher evidentiary standard",),
+            ("overturns the promotion or its causal basis",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("unsupported assertion",), ("speculation",),
+            ("genuinely unresolved causal dispute",), ("does not reverse a promotion",),
+            ("only as a dispute",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("until reliable evidence meeting that standard is recorded",),
+            ("promotion remains in force",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("correction or supersession is append-only",),
+            ("linked to the promotion",), ("original native report",),
+            ("reliable evidence",), ("which causal basis is overturned",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("never deletes, edits, or rewrites",),
+            ("original advisory",), ("native reported severity",), ("rationale",),
+            ("earlier promotion event",), ("later or independent report",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("from its recorded position",),
+            ("prospectively returns to advisory",), ("no longer counted",),
+            ("overturned promotion",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("remains a current finding only when",),
+            ("independent valid complete routed report",), ("current for its scope",),
+            ("reports it as a finding",), ("own native authority",),
+            ("reported severity",), ("does not erase its finding",), ("resolve it",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("earlier reports remain preserved as history",),
+            ("exactly what they originally reported",), ("later clean report",),
+            ("not a reversal",), ("resolution",), ("proof that no defect exists",),
+        ))
+
+    def test_reversal_preserves_new_defects_work_and_requires_reevaluation_before_completion(self):
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("reversal is not a clean review",),
+            ("does not by itself authorize any next step",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("never silently deletes or reverts",), ("work",),
+            ("commits",), ("approvals",), ("verification results",), ("reports",),
+            ("never changes a native reported severity",),
+            ("never restores a completed status",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("re-evaluate every surviving valid closure condition",),
+            ("current valid reports and evidence",), ("status synchronization",),
+            ("completion checkpoint",), ("only when all conditions independently hold",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("defect newly introduced by remediation",),
+            ("new finding",), ("severity its reviewer reports",),
+            ("own stable identity",), ("not an automatic revival",),
+            ("overturned advisory",), ("stays advisory unless",),
+            ("independent valid complete report",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("completed root",), ("not silently reopened",),
+            ("post-completion correction",), ("reopening",), ("outside",),
+            ("own explicit basis",),
+        ))
+
+    def test_reversal_preserves_dispatched_reviews_and_work_that_crossed_start_boundary(self):
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("already-dispatched review",),
+            ("may finish after reversal",), ("valid report is preserved",),
+            ("not cancelled solely because the promotion was overturned",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("review is already dispatched",),
+            ("actually dispatched before the reversal was recorded",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("remediation or verification that had actually started",),
+            ("before the reversal was recorded",), ("crossed the start boundary",),
+            ("may continue under the original approval",),
+            ("only to its originally approved checkpoint",),
+            ("results are preserved",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("approval alone",), ("preparation without execution",),
+            ("does not cross the start boundary",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("crossing the boundary never extends approval",),
+            ("additional work",), ("new review round",), ("later checkpoint",),
+            ("ordinary separate authorization",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("continuation does not decide that the work was justified",),
+            ("results satisfy any closure condition",), ("ordinary gate",),
+            ("current valid evidence",),
+        ))
+
+    def test_reversal_pauses_unstarted_promotion_dependent_work_pending_informed_user_choice(self):
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("work approved solely because of a promotion that is overturned",),
+            ("not started or been dispatched before the reversal was recorded",),
+            ("pauses before starting",), ("may not proceed",),
+            ("earlier approval based on the overturned promotion",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("unstarted remediation",), ("verification",),
+            ("incremental review dispatch",), ("solely on the overturned promotion",),
+            ("pauses",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("paused work resumes only after",),
+            ("informed of the reversal",), ("reason the promotion was overturned",),
+            ("what work and approvals are affected",), ("explicitly chooses",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("choices are to reconfirm",), ("adjust the scope",),
+            ("withdraw",), ("recorded fresh user decision",),
+            ("no automatic resumption",), ("silence is not approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("a reconfirmation authorizes only the reconfirmed scope",),
+            ("an adjustment requires recorded approval",), ("ordinary gates",),
+            ("a withdrawal",), ("not treated as performed",), ("stopped status",),
+        ))
+
+    def test_reversal_records_which_actions_crossed_the_start_boundary(self):
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("append a start-boundary record",), ("each affected action",),
+            ("stable action and approval identity",), ("originally approved checkpoint",),
+            ("whether the review was already dispatched",),
+            ("whether remediation or verification had actually started",),
+            ("crossed the start boundary",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary,
+            ("boundary facts come from recorded, reliable start, dispatch, and approval provenance",),
+            ("not from assumptions based on approved or planned work",),
+            ("not shown by the recorded facts to have crossed the boundary",),
+            ("does not continue automatically",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("start-boundary record is append-only",),
+            ("linked to the reversal",), ("never modifies a report",),
+            ("an approval",), ("a later corrected boundary fact",),
+            ("linked correction",),
+        ))
+
+    def test_promotion_and_reversal_rules_have_canonical_owner_and_navigable_links(self):
+        lifecycle = section(self.skill_text, "## root-run lifecycle")
+        final_review = section(self.skill_text, "## final review")
+        intro = self.incremental.split("### incremental-review envelope authorization", 1)[0]
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        manual_navigation = section(manual, "## canonical final-review navigation")
+        lifecycle_links = " ".join(lifecycle.split())
+        anchors = (
+            "promotion-of-advisory-observations-into-findings",
+            "reversal-and-supersession-of-coordinator-promotions",
+            "reversal-start-boundaries-for-approved-work",
+        )
+
+        for anchor in anchors:
+            with self.subTest(anchor=anchor):
+                self.assertIn(
+                    f"references/final-review-remediation.md#{anchor}",
+                    lifecycle_links,
+                )
+                self.assertIn(
+                    f"../../skills/spec-implement-loop/references/final-review-remediation.md#{anchor}",
+                    manual_navigation,
+                )
+                self.assertIn(f"### {anchor.replace('-', ' ')}", self.reference)
+
+        self.assertTrue(mentions_concepts(
+            lifecycle, ("promotion, correction, supersession, and dispute events",),
+            ("reversal boundary records",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            intro, ("section owns",), ("promotion of advisory observations into findings",),
+            ("reversal and supersession of coordinator promotions",),
+            ("reversal start boundaries for approved work",), ("historical finding",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            final_review, ("sole normative source",),
+            ("promotion of advisory observations into findings",),
+            ("reversal and supersession of coordinator promotions",),
+            ("reversal start boundaries for approved work",), ("historical finding ledger",),
+        ))
+        self.assertIn(
+            "references/final-review-remediation.md#incremental-final-review-rounds",
+            final_review,
+        )
+
+    def test_manual_promotion_scenarios_cover_both_sources_native_severity_and_disputes(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(manual, "## incremental final-review rounds")
+        later_report_scenario = scenario.split(
+            "**promote advisories through a later complete routed report.**", 1,
+        )[1].split("**promote by coordinator evidence", 1)[0]
+        coordinator_scenario = scenario.split(
+            "**promote by coordinator evidence, reject disputes, and apply native severity.**", 1,
+        )[1].split("**reverse only a coordinator promotion", 1)[0]
+
+        self.assertTrue(mentions_concepts(
+            later_report_scenario,
+            ("original complete track report",), ("advisory observations a and b",),
+            ("native severities p1 and p2",), ("ungraded observation u",),
+            ("later frozen incremental delta",), ("complete routed review",),
+            ("current incremental findings",), ("linked classification event",),
+            ("stable observation identity",), ("source track and report context",),
+            ("complete reviewer finding",), ("reviewer-reported severity",),
+            ("native attribution",), ("advisory text",), ("rationale",),
+            ("finding order",), ("route order",), ("remain unchanged",),
+            ("generic mention",), ("partial, stale, failed, or incomplete report",),
+            ("none promotes or resolves",), ("withhold unrelated issue and comment writes",),
+            ("never claim that recording it is completion",),
+        ))
+        self.assertTrue(mentions_concepts(
+            coordinator_scenario,
+            ("preserved advisories c",), ("native p1",), ("native p2",),
+            ("ungraded e",), ("real approved delta",),
+            ("cumulative final-verification command",), ("recorded reliable, traceable evidence",),
+            ("materially increased an exposure",), ("provenance",),
+            ("coordinator promotions",), ("native reported severities",), ("no regrade",),
+            ("current unhandled p1",), ("stops the loop",), ("blocks closure",),
+            ("separate user remediation approval",), ("envelope",),
+            ("ordinary deferred finding",), ("low-priority deferred ticket",),
+            ("never resolved or dismissed",), ("assigns no severity",),
+            ("unsupported assertion",), ("speculation",), ("unresolved causal dispute",),
+            ("linked dispute",), ("not promoted or resolved",),
+            ("not a finding or closure blocker",),
+            ("starts no remediation, verification, or review",),
+        ))
+
+    def test_manual_reversal_scenarios_cover_reliable_evidence_independent_reports_and_new_defects(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(manual, "## incremental final-review rounds")
+        reversal_scenario = scenario.split(
+            "**reverse only a coordinator promotion on reliable evidence and keep independent reports.**", 1,
+        )[1].split("**track remediation defects as new findings", 1)[0]
+        new_defect_scenario = scenario.split(
+            "**track remediation defects as new findings and re-evaluate every closure condition after reversal.**", 1,
+        )[1].split("**keep dispatched reviews and work that crossed the start boundary.**", 1)[0]
+
+        self.assertTrue(mentions_concepts(
+            reversal_scenario,
+            ("coordinator promotion",), ("native p1",), ("native p2",),
+            ("unsupported assertion",), ("speculation",), ("stale or incomplete report",),
+            ("unresolved causal dispute",), ("promotion remains in force",),
+            ("only a linked dispute",), ("same-or-higher reliable evidence",),
+            ("baseline without the approved delta",), ("independently verify",),
+            ("neither introduced the defect nor materially increased its exposure",),
+            ("linked append-only correction or supersession",), ("causal basis overturned",),
+            ("prospectively return to advisory",), ("original advisory",),
+            ("native severity",), ("rationale",), ("promotion event",),
+            ("remain untouched",), ("another complete routed report current for its scope",),
+            ("its own report's authority",), ("neither erases nor resolves it",),
+            ("earlier reports still report exactly what they reported",),
+            ("later clean report or non-repeat",), ("not reversal, resolution, or proof of no defect",),
+        ))
+        self.assertTrue(mentions_concepts(
+            new_defect_scenario,
+            ("real remediation commits",), ("introduce a regression",),
+            ("new stable identity",), ("remediation delta",), ("not an automatic revival",),
+            ("stays advisory unless an independent valid complete report",),
+            ("leaves prior work, commits, diffs, approvals, verification results, and reports intact",),
+            ("never changes native severity",), ("surviving valid closure condition failing",),
+            ("historical p0/p1 still unresolved",), ("re-evaluates all surviving conditions",),
+            ("current valid reports and evidence",),
+            ("rather than treating reversal as a clean review",),
+            ("no completed status is restored unless every condition independently holds",),
+            ("reversal alone authorizes no next step",), ("does not silently reopen",),
+            ("post-completion correction or reopening",), ("outside these rules",),
+        ))
+
+    def test_manual_reversal_boundary_scenarios_cover_started_dispatched_and_unstarted_actions(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(manual, "## incremental final-review rounds")
+        started_scenario = scenario.split(
+            "**keep dispatched reviews and work that crossed the start boundary.**", 1,
+        )[1].split("**pause unstarted promotion-dependent work", 1)[0]
+        unstarted_scenario = scenario.split(
+            "**pause unstarted promotion-dependent work for informed user choice and record boundaries.**", 1,
+        )[1]
+
+        self.assertTrue(mentions_concepts(
+            started_scenario,
+            ("review r already actually dispatched and still running",),
+            ("may finish after reversal",), ("valid report is preserved",),
+            ("not cancelled solely because the promotion was overturned",),
+            ("remediation m already executed partly",),
+            ("verification work v with a real test command already started",),
+            ("crossed the start boundary",),
+            ("under the original approval only to each originally approved checkpoint",),
+            ("results preserved as evidence",), ("does not extend authorization",),
+            ("new work, a new review round, a different candidate, or a later checkpoint",),
+            ("ordinary separate approval",),
+            ("neither proves the work was justified nor makes results satisfy closure",),
+            ("current valid evidence and all surviving conditions",),
+            ("not silently deleted or reverted",),
+        ))
+        self.assertTrue(mentions_concepts(
+            unstarted_scenario,
+            ("fresh disposable run",), ("unstarted remediation n",),
+            ("unstarted verification w",), ("incremental review dispatch q",),
+            ("approved solely because of a promotion",),
+            ("do not start or dispatch them before reversal",), ("pauses before starting",),
+            ("earlier approval or batch directive",), ("does not let it proceed",),
+            ("disclose to the user",), ("why the promotion was overturned",),
+            ("which work and approvals are affected",), ("explicit fresh recorded choice",),
+            ("reconfirm",), ("adjust the scope",), ("withdraw",),
+            ("only the reconfirmed original scope",), ("recorded approval under ordinary gates",),
+            ("truthful stopped status",), ("without treating work as performed",),
+            ("fabricating results",), ("never resumes anything automatically",),
+            ("independent surviving valid finding or report",),
+            ("independent basis is rechecked and recorded",),
+            ("append-only start-boundary records",), ("stable action and approval identity",),
+            ("originally approved checkpoint",), ("reliable start or dispatch facts",),
+            ("whether it crossed the boundary before reversal",), ("preparation without execution",),
+            ("not recorded as crossed",), ("does not continue automatically",),
+            ("linked append-only correction",),
+            ("never an edit to a report, approval, or result",),
         ))
 
 
@@ -4452,6 +4893,102 @@ class ContractCoverageTests(unittest.TestCase):
                 (
                     IncrementalFinalReviewContractTests,
                     "test_manual_historical_resolution_and_incremental_closure_scenarios_cover_obligations",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 later-report and coordinator-evidence promotion",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_later_reports_and_coordinator_evidence_can_promote_preserved_advisories",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 ungraded observations and unresolved disputes",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_ungraded_observations_and_unresolved_disputes_never_promote_or_resolve",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 promoted native P0/P1 and P2 handling",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_promoted_findings_follow_native_p0_p1_blocking_and_p2_deferral",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 reliable reversal and independent reports",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_reliable_evidence_reverses_only_coordinator_promotions_and_preserves_independent_reports",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 new remediation defects and closure re-evaluation after reversal",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_reversal_preserves_new_defects_work_and_requires_reevaluation_before_completion",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 dispatched reviews and crossed start boundary",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_reversal_preserves_dispatched_reviews_and_work_that_crossed_start_boundary",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 paused unstarted promotion-dependent work",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_reversal_pauses_unstarted_promotion_dependent_work_pending_informed_user_choice",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 recorded start-boundary facts",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_reversal_records_which_actions_crossed_the_start_boundary",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 promotion and reversal canonical ownership and navigation",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_promotion_and_reversal_rules_have_canonical_owner_and_navigable_links",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 promotion and dispute manual scenarios",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_manual_promotion_scenarios_cover_both_sources_native_severity_and_disputes",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 reversal, independent reports, and new-defect manual scenarios",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_manual_reversal_scenarios_cover_reliable_evidence_independent_reports_and_new_defects",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 reversal start-boundary manual scenarios",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_manual_reversal_boundary_scenarios_cover_started_dispatched_and_unstarted_actions",
                 ),
                 ("spec-implement-loop", "## Incremental final-review rounds"),
             ),
