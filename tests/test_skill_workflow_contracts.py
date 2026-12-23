@@ -2629,6 +2629,3049 @@ class SpecImplementLoopBehaviorTests(unittest.TestCase):
         ))
 
 
+def normalized_doc(text):
+    return text.lower().replace("`", "")
+
+
+class IncrementalFinalReviewContractTests(unittest.TestCase):
+    """Behavior contracts for approved incremental final-review rounds."""
+
+    def setUp(self):
+        self.reference = normalized_doc(
+            skill_reference("spec-implement-loop", "final-review-remediation.md")
+        )
+        self.skill_text = normalized_doc(skill("spec-implement-loop"))
+        self.remediation = section(self.reference, "## remediation procedure")
+        self.incremental = section(self.reference, "## incremental final-review rounds")
+        self.envelope = section(
+            self.incremental,
+            "### incremental-review envelope authorization",
+        )
+        self.eligibility = section(
+            self.incremental,
+            "### incremental round eligibility and dispatch",
+        )
+        self.accounting = section(
+            self.incremental,
+            "### envelope accounting, exhaustion, and expiry",
+        )
+        self.withdrawal = section(
+            self.incremental,
+            "### prospective withdrawal and amendment",
+        )
+        self.delta = section(
+            self.incremental,
+            "### exact delta scope, baseline, and freshness",
+        )
+        self.replacement = section(
+            self.incremental,
+            "### changed candidate and replacement rounds",
+        )
+        self.inputs = section(
+            self.incremental,
+            "### incremental review inputs and report preservation",
+        )
+        self.attribution = section(
+            self.incremental,
+            "### causal attribution and advisory observations",
+        )
+        self.promotion = section(
+            self.incremental,
+            "### promotion of advisory observations into findings",
+        )
+        self.reversal = section(
+            self.incremental,
+            "### reversal and supersession of coordinator promotions",
+        )
+        self.boundary = section(
+            self.incremental,
+            "### reversal start boundaries for approved work",
+        )
+        self.completion = section(
+            self.incremental,
+            "### post-completion correction and reopening",
+        )
+
+    def test_ordinary_three_round_stop_and_envelope_authorization(self):
+        self.assertIn("allow at most three rounds", self.remediation)
+        self.assertTrue(sentence_with_concepts(
+            self.remediation, ("round three",), ("p0/p1",), ("final review spec",),
+            ("stop",), ("/to-tickets",), ("fix pass",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.incremental, ("rounds 1-3",), ("full accumulated",),
+            ("remain", "unchanged", "without change"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.incremental, ("round-three",), ("p0/p1",), ("stop",),
+            ("incremental round",), ("never", "not"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("explicit user approval",), ("named root",),
+            ("additional",), ("incremental review rounds",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("default",), ("three",), ("each covered root", "per covered root", "each named root"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("user",), ("fewer", "more", "different"), ("number",),
+            ("named root",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("allowance",), ("never transfers", "does not transfer", "no transfer"),
+            ("between roots", "another root", "root"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("only after",), ("round-three stop", "round-three",),
+            ("separately approved",), ("complete",), ("verification",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("approving remediation",), ("never",),
+            ("envelope",), ("implication", "by implication"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("approving an envelope", "envelope"), ("never",),
+            ("repair",), ("new p0/p1", "p0/p1 finding"),
+        ))
+        final_review = section(self.skill_text, "## final review")
+        self.assertTrue(sentence_with_concepts(
+            final_review, ("--range <starting-oid>...<final-oid>",),
+            ("full commit object ids", "exact object ids"), ("once",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            final_review, ("after the ordinary round-three stop",), ("incremental round",),
+            ("only under",),
+        ))
+
+    def test_dispatch_eligibility_and_allowance_accounting(self):
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("before each dispatch",),
+            ("round number",), ("remaining allowance",), ("exact baseline and candidate object ids",),
+            ("commit set",), ("net diff",), ("historical status",), ("frozen inputs",),
+            ("verifies",), ("eligible",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.eligibility, ("active",), ("incremental-review envelope", "envelope", "allowance"),
+            ("at least one unconsumed slot", "unconsumed slot"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.eligibility, ("remediation batch",), ("separately approved",),
+            ("complete",), ("verification",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.eligibility, ("active allowance",), ("complete",), ("verification", "verified"),
+            ("without",), ("fresh per-round user approval", "per-round user approval"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.eligibility, ("allowance",), ("exhausted", "exceeding", "exceeds"),
+            ("blocks", "block", "stop"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.eligibility, ("unapproved change",), ("blocks", "block"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.accounting, ("dispatched incremental round",), ("consumes",),
+            ("exactly one slot", "one slot"), ("regardless",),
+        ))
+        for outcome in ("clean", "p2", "p0/p1", "incomplete", "abstains"):
+            self.assertIn(outcome, self.accounting)
+        self.assertTrue(sentence_with_concepts(
+            self.accounting, ("blocked before dispatch",), ("consumes no slot", "no slot"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.accounting, ("runtime failure",), ("retried",), ("same frozen request and scope",),
+            ("consumes no additional slot", "no additional slot"),
+        ))
+        self.assertTrue(mentions_concepts(
+            self.accounting, ("ordinary rounds are 1, 2, and 3",),
+            ("incremental rounds begin at 4",), ("5, 6",),
+            ("across renewed envelopes",), ("never resets",),
+            ("own rounds separately", "separately"),
+        ))
+        self.assertIn("corrections", self.accounting)
+        self.assertTrue(sentence_with_concepts(
+            self.accounting, ("exhausted",), ("stop",), ("another incremental round",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.accounting, ("after exhaustion",), ("fresh explicit approval",),
+            ("again",), ("three",), ("default",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.accounting, ("unused slots expire",), ("root closes",),
+            ("reopened", "reopening"), ("never",), ("expired slots", "revives"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.accounting, ("after expiry",), ("fresh explicit envelope", "fresh explicit"),
+        ))
+
+    def test_withdrawal_and_amendment_are_append_only_and_prospective(self):
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("withdraw or amend",), ("unspent allowance",), ("per root",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("appended authorization event",), ("original", "approval"),
+            ("intact", "preserved", "never edited"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("prospectively",), ("recorded",), ("dispatch boundaries", "dispatch"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("undispatched rounds",), ("do not dispatch", "stopped", "stop"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("already dispatched",), ("may finish",),
+            ("valid report",), ("never",), ("stale",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("reducing",), ("below",), ("consumed slots",), ("zero",),
+            ("restores no", "restores none", "restore no"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("consumed slots",), ("never restored", "never restored by"),
+            ("withdrawal", "amendment"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("increasing",), ("fresh explicit user approval", "fresh explicit approval"),
+            ("new number",), ("never",), ("default",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("removing",), ("undispatched rounds",),
+            ("without transferring", "no transfer", "never transfers"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("adding or re-adding",), ("explicit approval",), ("naming that root",),
+            ("allowance",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("budget control only",), ("do not revoke", "never revoke"),
+            ("separately approved",), ("completion checkpoint",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("user",), ("separately withdraw", "decline completion"),
+            ("other approvals", "completion"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("valid clean report",), ("completion checkpoint",),
+            ("withdrawing",), ("remaining review budget",),
+        ))
+
+    def test_exact_delta_scope_and_changed_candidate_invalidation(self):
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("exclusive baseline",), ("previous completed review round",),
+            ("frozen final object id",), ("inclusive head",), ("new candidate final object id",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("full commit object ids",), ("git merge-base",),
+            ("<baseline-oid>",), ("<candidate-oid>",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("non-ancestor",), ("blocks before dispatch",),
+            ("never",), ("substitute a merge-base",), ("widen the range",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("freezes",), ("exact baseline and candidate object ids",),
+            ("exact commit set",), ("net diff",), ("frozen inputs",),
+        ))
+        self.assertTrue(mentions_concepts(
+            self.delta, ("/parallel-code-review",), ("git-range freeze",),
+            ("<baseline-oid>...<candidate-oid>",), ("patch",), ("tree",), ("provenance",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("included changes",), ("only approved remediation",),
+            ("code",), ("tests",), ("documentation",), ("configuration",), ("generated changes",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("touches previously reviewed lines",), ("still part of the new delta",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("block the round before dispatch",), ("empty",),
+            ("no commits",), ("no net diff",), ("empty patch",),
+            ("not an ancestor",), ("unapproved or unrelated",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("merge commit",), ("only when",), ("approved remediation",),
+            ("content smuggling",), ("blocks",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("do not",), ("widen the range",), ("exclude",), ("approved changes",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("excluded by an exclusion",), ("fails the freeze",),
+            ("disappearing from review",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("after freeze",), ("stale",), ("retry and reconciliation",),
+        ))
+
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("bound to",), ("recorded baseline",),
+            ("candidate object id",), ("commit set",), ("net diff",), ("inputs",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("any later change",), ("candidate object id",), ("delta",),
+            ("inapplicable",), ("blocks closure",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("content-preserving rebase",), ("different candidate object id",),
+            ("cannot reuse",), ("approval or report",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("never report",), ("old report",), ("changed code",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("prior dispatch",), ("remains consumed",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("next eligible incremental round",), ("full delta",),
+            ("recorded reviewed baseline",), ("new candidate object id",), ("remaining slot",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("replacement review",), ("consumes",), ("remaining slot",),
+            ("not a free retry",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("no slot remains",), ("stop",), ("fresh explicit authorization",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("inapplicable report",), ("preserved",), ("historical evidence",),
+            ("never rewritten",),
+        ))
+
+    def test_incremental_review_reuses_routed_tracks_freeze_and_preserves_reports(self):
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("existing routed review process",), ("unchanged",),
+            ("complete routed tracks",), ("route order",), ("review axes",),
+            ("report envelope",), ("freeze and provenance",), ("freshness",),
+            ("report-completeness",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("do not add",), ("remove",), ("reorder",), ("substitute",),
+            ("track",), ("different review skill",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("existing",), ("/parallel-code-review",), ("contract",),
+            ("adds no new track", "no new track"), ("standalone",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("every routed track",), ("same frozen delta bundle",),
+            ("attestation",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("requirements governing the approved remediation",),
+            ("prior reports",), ("historical findings being assessed",),
+            ("pinned requirement inputs",), ("old reports are evidence",),
+            ("not replacement reviews",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("historical finding",), ("claims to resolve", "claim"),
+            ("assess",), ("resolve",), ("approved delta",), ("not evidence",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("--require-requirements",), ("missing",), ("empty",),
+            ("whitespace-only",), ("not_assessed",), ("cannot pass",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("standards",), ("checks",), ("exclusions",), ("freshness",),
+            ("delta bundle",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("stale",), ("failed",), ("blocked",), ("incomplete",),
+            ("unverified",), ("not a complete current report",), ("cannot pass",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("preserve",), ("original complete track report",),
+            ("advisory observation",), ("immutable evidence",), ("track identity",),
+            ("route order",), ("native content",), ("finding order",),
+            ("native reported severity",), ("rationale",), ("observation text",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("do not",), ("merge",), ("remove",), ("rerank",),
+            ("reclassify",), ("regrade",), ("truncate",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("earlier reports",), ("history",), ("later round",), ("never rewrites",),
+        ))
+
+    def test_incremental_findings_are_causal_and_preexisting_advisories_stay_separate(self):
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("in scope",), ("approved delta",), ("introduces the defect",),
+            ("materially increases its exposure",), ("unchanged caller",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("regression",), ("materially exposed",), ("unchanged caller",),
+            ("current finding",), ("reported severity",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("surrounding context",), ("unchanged old code",),
+            ("not re-reviewed",), ("current scope",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("purely pre-existing defect",), ("untouched code",),
+            ("out-of-scope advisory observation",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("preserve",), ("verbatim text",), ("source track",),
+            ("report context",), ("native reported severity",), ("rationale",), ("evidence",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("display",), ("prominently",), ("separately",),
+            ("never",), ("relabel",), ("regrade",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("not a current finding",), ("historical finding",),
+            ("p2 deferred finding",), ("closure blocker",), ("not counted",),
+            ("separately authorized scope or mode",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("current findings",), ("ordinary rules",), ("reported severity",),
+            ("p0/p1",), ("blocks closure",), ("separate remediation approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("p2 finding",), ("ordinary deferred finding",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("incomplete",), ("blocked",), ("stale",),
+           ("supplies no current findings",),
+        ))
+
+    def test_incremental_rules_have_canonical_owner_and_navigable_links(self):
+        skill_text = self.skill_text
+        lifecycle = section(skill_text, "## root-run lifecycle")
+        final_review = section(skill_text, "## final review")
+        completion = section(skill_text, "## completion and report")
+        multi_root = normalized_doc(
+            skill_reference("spec-implement-loop", "multi-root-coordination.md")
+        )
+        tracking = section(multi_root, "## 5. track acceptance, closure, and rework")
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        manual_navigation = section(manual, "## canonical final-review navigation")
+
+        self.assertIn("| incremental_envelope |", lifecycle)
+        self.assertIn("| incremental_review |", lifecycle)
+        lifecycle_links = " ".join(lifecycle.split())
+        for anchor in (
+            "incremental-review-envelope-authorization",
+            "incremental-round-eligibility-and-dispatch",
+            "envelope-accounting-exhaustion-and-expiry",
+            "prospective-withdrawal-and-amendment",
+            "exact-delta-scope-baseline-and-freshness",
+            "changed-candidate-and-replacement-rounds",
+            "incremental-review-inputs-and-report-preservation",
+            "causal-attribution-and-advisory-observations",
+        ):
+            self.assertIn(
+                f"references/final-review-remediation.md#{anchor}",
+                lifecycle_links,
+            )
+        self.assertLess(lifecycle.index("| review |"), lifecycle.index("| incremental_review |"))
+        self.assertLess(lifecycle.index("| incremental_review |"), lifecycle.index("| root_status_sync |"))
+
+        self.assertIn(
+            "references/final-review-remediation.md#incremental-final-review-rounds",
+            final_review,
+        )
+        self.assertTrue(mentions_concepts(
+            final_review, ("incremental round",), ("--range <baseline-oid>...<candidate-oid>",),
+            ("manifest.scope.base",), ("manifest.scope.merge_base",), ("manifest.scope.head",),
+            ("--require-requirements",), ("manifest.input_status.requirements",),
+        ))
+        self.assertNotIn("default maximum of three", skill_text)
+        self.assertNotIn("consumes exactly one slot", skill_text)
+        self.assertNotIn("exceeding the allowance", skill_text)
+
+        self.assertTrue(sentence_with_concepts(
+            completion, ("incremental-review envelope",), ("final report",),
+            ("per-root accounting",), ("slots consumed",), ("remaining allowance",),
+            ("withdrawal or amendment",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            tracking, ("incremental",), ("each named root",), ("independently",),
+            ("never transfer",),
+        ))
+        self.assertIn("final-review-remediation.md#incremental-final-review-rounds", tracking)
+
+        for anchor in (
+            "incremental-final-review-rounds",
+            "incremental-review-envelope-authorization",
+            "incremental-round-eligibility-and-dispatch",
+            "envelope-accounting-exhaustion-and-expiry",
+            "prospective-withdrawal-and-amendment",
+            "exact-delta-scope-baseline-and-freshness",
+            "changed-candidate-and-replacement-rounds",
+            "incremental-review-inputs-and-report-preservation",
+            "causal-attribution-and-advisory-observations",
+        ):
+            self.assertIn(
+                f"../../skills/spec-implement-loop/references/final-review-remediation.md#{anchor}",
+                manual_navigation,
+            )
+
+    def test_manual_incremental_scenarios_cover_authorized_denied_withdrawn_amended_and_retried_paths(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(manual, "## incremental final-review rounds")
+
+        self.assertIn("disposable repository", scenario)
+        self.assertIn("user-visible /spec-implement-loop invocation", scenario)
+        self.assertIn("withhold issue or comment writes", scenario)
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("rounds 1, 2, and 3",), ("full accumulated change",), ("round 3",),
+            ("p0/p1",), ("final review spec",),
+            ("stops before another remediation or /to-tickets pass",),
+            ("no round 4 is dispatched",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("separately approves",), ("incremental-review envelope",),
+            ("default maximum of three",), ("different explicit allowance",),
+            ("roots a and b",), ("neither root can use the other root's allowance",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("round 4",), ("round 5",), ("round 6",), ("round 7",),
+            ("without another per-round approval request",), ("exhausted",),
+            ("proposed as a maximum of three",), ("numbering continues at 7",),
+            ("consumes exactly one slot",), ("transient runtime failure",),
+            ("same frozen request",), ("no additional slot",),
+            ("historical status",), ("return only p2 findings", "returns only p2 findings"),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("empty delta",), ("not an ancestor",), ("unapproved or unrelated",),
+            ("content outside the approved remediation commit set",),
+            ("blocks before dispatch",), ("consumes no slot",),
+            ("substituting a merge-base",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("content-preserving rebase",), ("inapplicable",),
+            ("never reported as covering the new candidate",),
+            ("remaining slot",), ("fresh explicit authorization",),
+            ("preserved as history",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("withdrawal",), ("already-dispatched round may finish",),
+            ("undispatched rounds stop",), ("appended authorization event",),
+            ("original approval is still intact",), ("existing completion checkpoint",),
+            ("reduce an allowance",), ("leaves zero remaining",),
+            ("fresh explicit number",), ("without transferring",),
+            ("re-add",), ("decline completion",), ("expires its unused slots",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("unchanged caller",), ("current finding",), ("purely pre-existing defect",),
+            ("untouched code",), ("advisory observation",),
+            ("prominently and separately",), ("closure blocker",),
+            ("not counted as a current finding",), ("same complete routed tracks",),
+            ("--require-requirements",), ("separately authorized scope or mode",),
+            ("claims to resolve a historical finding",), ("not evidence of resolution",),
+        ))
+
+    def test_historical_reports_findings_and_repeats_remain_in_an_append_only_ledger(self):
+        history = section(self.incremental, "### historical finding ledger and preservation")
+
+        self.assertTrue(sentence_with_concepts(
+            history, ("original complete track report",), ("advisory observation",),
+            ("track identity",), ("route order",), ("native content",), ("report context",),
+            ("finding order",), ("native reported severity",), ("rationale",),
+            ("immutable", "unchanged", "verbatim"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            history, ("historical finding ledger",), ("append-only",),
+            ("stable identity",), ("stable links",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            history, ("never",), ("competing report authority", "competing authority"),
+            ("native reports",), ("sole authority",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            history, ("incremental mode",), ("never",), ("deletes",), ("downgrades",),
+            ("reclassifies",), ("forgets",), ("historical finding",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            history, ("later complete report", "later report"), ("repeats", "recurs", "recurrence"),
+            ("new sighting",), ("linked", "stable link"), ("prior finding",),
+            ("new report",), ("evidence",), ("intact",), ("separately",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            history, ("never",), ("deduplicat", "delete", "overwrit", "merg"),
+            ("earlier report", "earlier sighting", "earlier evidence"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            history, ("historical p2",), ("remain", "stay"), ("ordinary deferred tickets",),
+            ("never", "not"), ("resolved",), ("reclassif", "downgrad"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            history, ("advisory observations",), ("outside the finding ledger",),
+            ("preserved separately",),
+        ))
+
+    def test_historical_p0_p1_resolution_requires_all_three_recorded_conditions(self):
+        resolution = section(self.incremental, "### resolution evidence and recurrence")
+
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("historical p0/p1",), ("resolved only when",), ("all three conditions",),
+            ("stable identity",), ("never",), ("one or two", "generic clean delta"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("approved remediation fix", "approved fix"), ("included in",),
+            ("reviewed incremental delta",), ("frozen commit set",), ("net diff",),
+            ("actually reviewed",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("complete incremental routed review",), ("exact frozen delta",),
+            ("explicitly confirms",), ("reviewed candidate",), ("resolves the finding", "fix resolves"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("claim", "remediation claim", "silence"),
+            ("not confirmation", "not evidence"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("cumulative root final verification passes",), ("whole accumulated root state",),
+            ("not only the delta", "not merely the delta", "not only the changed delta"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("append",), ("resolution evidence",), ("historical finding ledger",),
+            ("stable identity",), ("provenance",), ("confirming report",),
+            ("reviewed candidate",), ("verification result",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("never edits", "never rewrites"), ("original report",),
+            ("original reported severity", "native reported severity", "finding's original reported severity"),
+            ("rationale",),
+        ))
+
+    def test_missing_resolution_evidence_leaves_a_historical_p0_p1_unresolved(self):
+        resolution = section(self.incremental, "### resolution evidence and recurrence")
+
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("until all three",), ("remains unresolved",),
+            ("continues to block incremental closure",), ("even when",), ("clean",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("fix reviewed without explicit confirmation",),
+            ("confirmation for a fix outside the reviewed delta", "fix outside the reviewed delta"),
+            ("confirmation without passing cumulative verification",),
+            ("cannot append resolution evidence", "no resolution evidence"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("missing",), ("failed",), ("not run",), ("incomplete",),
+            ("stale",), ("unverified",), ("not a pass", "cannot pass"),
+        ))
+
+    def test_confirmed_resolution_stays_effective_until_reliable_recurrence_or_invalidation(self):
+        resolution = section(self.incremental, "### resolution evidence and recurrence")
+
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("confirmed resolution",), ("remains effective", "stays effective"),
+            ("later closure",), ("does not require",), ("unchanged",), ("re-reviewed",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("only when", "unless"), ("reliable",), ("traceable",),
+            ("tied to that finding",), ("recurrence",), ("invalidation",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("complete incremental",), ("report",),
+            ("reports the finding again", "reports the same finding again", "recurrence"),
+            ("resolves", "resolution", "fix"), ("invalidation", "does not resolve", "not resolved", "again"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("reproduced cumulative",), ("final-verification failure",),
+            ("tied to", "relevant to"), ("finding",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("unsupported assertion",), ("speculation",),
+            ("stale",), ("incomplete",), ("unresolved dispute",),
+            ("not sufficient", "not enough", "insufficient"), ("evidence",),
+        ))
+
+    def test_reopened_or_invalidated_resolution_is_appended_without_erasing_history(self):
+        resolution = section(self.incremental, "### resolution evidence and recurrence")
+
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("append",), ("linked reopened", "reopened or currently-unresolved"),
+            ("without erasing", "without deleting", "never erases"),
+            ("earlier resolution", "prior resolution"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("earlier resolution", "prior resolution"),
+            ("preserved", "remains historical"),
+            ("currently reopened", "currently unresolved", "no longer supports closure"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("only fresh", "fresh appended resolution"),
+            ("all three conditions",), ("currently resolved",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("evidence alone",), ("starts no",), ("remediation",),
+            ("verification",), ("review",), ("consumes no",), ("empty-delta",),
+        ))
+        self.assertTrue(mentions_concepts(
+            resolution, ("separate approval",), ("incremental round eligibility and dispatch",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            resolution, ("later rounds", "unchanged old work"),
+            ("never clears", "never clear", "does not clear", "do not clear", "cannot clear"),
+            ("reopened", "currently unresolved"),
+        ))
+
+    def test_incremental_closure_requires_the_full_conjunction_and_separate_completion_approval(self):
+        closure = section(self.incremental, "### incremental closure gate and truthful states")
+
+        self.assertTrue(sentence_with_concepts(
+            closure, ("incremental closure",), ("only when",),
+            ("existing applicable completion condition",), ("all of the following",),
+            ("hold",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("every routed track report",), ("current frozen delta",),
+            ("complete and current",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("no unhandled current p0/p1",), ("frozen delta",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("every historical p0/p1",), ("appended resolution evidence",),
+            ("all three conditions",), ("none is currently reopened",), ("unresolved",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("full cumulative root final verification",), ("whole accumulated root state",),
+            ("not only the delta", "not merely the delta"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("p2 findings",), ("current and historical",),
+            ("ordinary deferred tickets",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("conjunctive", "all hold"), ("clean delta alone",),
+            ("never",), ("substitute",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("root status synchronization",), ("task-start grant",),
+            ("retry",), ("separate explicit",), ("root completion approval", "root_checkpoint"),
+            ("never",), ("substitutes", "substitute", "never itself"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("do not require", "never require"), ("fresh full review",),
+            ("unchanged accumulated code",), ("merely to enter", "merely to close"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("original complete", "original reports"), ("preserved",),
+            ("current delta reports",), ("appended resolution evidence",),
+            ("cumulative",), ("verification",),
+        ))
+
+    def test_complete_clean_delta_with_unresolved_history_is_reported_truthfully(self):
+        closure = section(self.incremental, "### incremental closure gate and truthful states")
+
+        self.assertTrue(sentence_with_concepts(
+            closure, ("complete and clean",), ("for that delta", "for the frozen delta"),
+            ("historical p0/p1",), ("unresolved", "reopened"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("do not", "never"), ("label", "mark"),
+            ("delta report incomplete",), ("root as complete",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("root and loop",), ("remain incomplete",),
+            ("waiting for approval",), ("blocked for the specific cause", "specific cause"),
+            ("name each missing condition",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("do not synchronize", "never synchronize"), ("root status",), ("completed",),
+            ("do not dispatch", "never dispatch"), ("empty-delta",),
+        ))
+        self.assertTrue(mentions_concepts(
+            closure, ("missing approval or evidence",), ("stop",),
+            ("without consuming a slot or assigning a round number",),
+        ))
+
+    def test_stale_partial_and_per_root_exception_paths_cannot_waive_unresolved_history(self):
+        closure = section(self.incremental, "### incremental closure gate and truthful states")
+
+        self.assertTrue(mentions_concepts(
+            closure, ("stale",), ("failed",), ("blocked",), ("missing",), ("incomplete",),
+            ("partial",), ("cannot pass",), ("complete pass",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("partial-mode approval", "per-root exception"),
+            ("never waives", "never waive", "cannot waive", "does not waive"),
+            ("unresolved or reopened historical p0/p1", "unresolved historical p0/p1"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("per-root exception",), ("does not make",),
+            ("one-track partial review complete or passing", "partial review complete or passing"),
+            ("only when",), ("every historical p0/p1",),
+            ("currently resolved",), ("appended evidence",), ("none is reopened", "none reopened"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            closure, ("historical p0/p1",), ("blocks root status synchronization",),
+            ("that path as well", "as well"),
+        ))
+
+    def test_historical_closure_rules_have_canonical_owner_and_navigable_links(self):
+        lifecycle = section(self.skill_text, "## root-run lifecycle")
+        final_review = section(self.skill_text, "## final review")
+        completion_gate = section(self.reference, "## completion gate")
+        intro = self.incremental.split("### incremental-review envelope authorization", 1)[0]
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        manual_navigation = section(manual, "## canonical final-review navigation")
+        lifecycle_links = " ".join(lifecycle.split())
+
+        for anchor in (
+            "historical-finding-ledger-and-preservation",
+            "resolution-evidence-and-recurrence",
+            "incremental-closure-gate-and-truthful-states",
+        ):
+            self.assertIn(
+                f"references/final-review-remediation.md#{anchor}",
+                lifecycle_links,
+            )
+            self.assertIn(
+                f"../../skills/spec-implement-loop/references/final-review-remediation.md#{anchor}",
+                manual_navigation,
+            )
+
+        self.assertTrue(sentence_with_concepts(
+            intro, ("section owns",), ("historical finding",), ("resolution evidence",),
+            ("recurrence",), ("incremental closure",), ("truthful states",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            final_review, ("sole normative source",), ("historical finding",),
+            ("resolution",), ("recurrence",), ("incremental closure",), ("completion gate",),
+        ))
+        self.assertIn(
+            "references/final-review-remediation.md#incremental-final-review-rounds",
+            final_review,
+        )
+        self.assertTrue(sentence_with_concepts(
+            completion_gate, ("ordinary full round",), ("current complete review",),
+            ("p2",), ("final verification",), ("separate root completion checkpoint",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            completion_gate, ("incremental round",), ("historical p0/p1",),
+            ("incremental closure gate",), ("appended evidence",), ("none is reopened", "none reopened"),
+        ))
+
+    def test_manual_historical_resolution_and_incremental_closure_scenarios_cover_obligations(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(manual, "## incremental final-review rounds")
+
+        self.assertTrue(mentions_concepts(
+            scenario, ("original complete track report",), ("advisory observation",),
+            ("immutable",), ("track identity",), ("route order",), ("native content",),
+            ("report context",), ("finding order",), ("native reported severity",),
+            ("rationale",), ("append-only",), ("stable identity",), ("sole authority",),
+            ("linked",), ("new sighting",), ("separate evidence",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario, ("historical p2",), ("ordinary deferred tickets",), ("never",),
+            ("resolved",), ("advisory",), ("outside the finding ledger",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario, ("approved fix",), ("reviewed incremental delta",),
+            ("explicitly confirms",), ("reviewed candidate",),
+            ("cumulative root final verification",), ("whole accumulated root state",),
+            ("missing explicit confirmation",), ("generic clean",), ("not evidence",),
+            ("failed",), ("not run",), ("cannot append resolution evidence"),
+            ("appended resolution evidence",), ("stable identity",), ("provenance",),
+            ("confirming report",), ("originals",), ("unchanged",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario, ("unsupported assertion",), ("unresolved dispute",),
+            ("not sufficient",), ("complete incremental report",), ("recurrence",),
+            ("reproduced cumulative",), ("final-verification failure",),
+            ("linked reopened",), ("currently-unresolved",), ("earlier resolution",),
+            ("preserved",), ("fresh appended resolution evidence",),
+            ("all three conditions",), ("unchanged old work",), ("never clear",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario, ("complete and clean",), ("frozen delta",), ("historical p0/p1",),
+            ("root remains incomplete",), ("waiting for approval",), ("blocked",),
+            ("specific cause",), ("do not synchronize", "does not synchronize", "without synchronizing"),
+            ("empty-delta",), ("evidence alone starts no work",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario, ("delta report incomplete", "report itself incomplete"),
+            ("conjunctive", "all closure conditions"), ("current frozen delta",),
+            ("no unhandled current p0/p1",), ("none is reopened",),
+            ("full cumulative root final verification",), ("ordinary deferred tickets",),
+            ("task-start grant",), ("separate",), ("root completion approval", "root checkpoint"),
+            ("unchanged accumulated code",), ("fresh full review",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario, ("stale",), ("failed",), ("blocked",), ("missing",), ("incomplete",),
+            ("partial",), ("cannot pass",), ("never waives", "cannot waive"),
+            ("unresolved or reopened historical p0/p1",),
+            ("per-root exception",), ("complete or passing",), ("existing constraints",),
+        ))
+
+
+    def test_later_reports_and_coordinator_evidence_can_promote_preserved_advisories(self):
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("only in one of two recorded ways",),
+            ("later complete routed report",), ("coordinator appends a promotion",),
+            ("native reported severity",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("coordinator promotion is permitted only",),
+            ("already has a native reported severity",),
+            ("ungraded observation",), ("never receives a coordinator-assigned severity",),
+            ("only when a complete reviewer finding",), ("current finding with that severity",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion,
+            ("later complete routed report that reports a preserved advisory observation as a current incremental finding",),
+            ("native attribution",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("linked classification event",), ("citing that report",),
+            ("native reported severity",), ("neither the coordinator",),
+            ("assigns a different one",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("generic mention",),
+            ("partial, stale, failed, or incomplete report",), ("never converts it",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("coordinator may append a promotion only when",),
+            ("recorded reliable, traceable evidence",), ("current-finding basis",),
+            ("approved delta introduced the defect or materially increased its exposure",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("reliable evidence is specific",),
+            ("reproducible or independently verifiable",), ("provenance",),
+            ("native track report",), ("approved delta",),
+            ("reproduced cumulative root final-verification failure causally tied to the approved delta",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("prospective, linked classification event",),
+            ("not a new review report",), ("regrade",), ("rewrite",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("never alter the original advisory text",),
+            ("native reported severity",), ("rationale",), ("evidence",),
+            ("finding order",), ("any original report",),
+            ("native attribution",), ("source report",), ("remain visible",),
+        ))
+
+    def test_ungraded_observations_and_unresolved_disputes_never_promote_or_resolve(self):
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("ungraded observation",),
+            ("never receives a coordinator-assigned severity",),
+            ("acquires a severity only when a complete reviewer finding",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("unsupported assertion",), ("speculation",),
+            ("genuinely unresolved causal dispute",), ("not reliable evidence",),
+            ("only as a dispute",), ("do not promote",), ("assign it a severity",),
+            ("count it as resolved",), ("closure blocker",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("evidence or a dispute alone",),
+            ("starts no remediation, verification, or review",), ("not approval",),
+        ))
+
+    def test_promoted_findings_follow_native_p0_p1_blocking_and_p2_deferral(self):
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("promoted native p0/p1",), ("current unhandled finding",),
+            ("stop the loop",), ("block closure",), ("do not synchronize",),
+            ("separate user remediation approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("incremental-review envelope",),
+            ("previous remediation approval",), ("never authorizes",), ("repair",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("promoted native p2",), ("ordinary deferred finding",),
+            ("low-priority deferred ticket",), ("existing deferral rules",),
+            ("never counted as resolved",), ("regraded",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.promotion, ("promotion never invents or changes a severity",),
+            ("native reported severity",), ("exactly as reported",),
+        ))
+
+    def test_reliable_evidence_reverses_only_coordinator_promotions_and_preserves_independent_reports(self):
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("only a coordinator-applied promotion",),
+            ("causal basis",), ("can be reversed under this rule",),
+            ("complete routed report",), ("never withdrawn by coordinator reversal",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("linked correction or supersession event",),
+            ("recorded reliable, traceable evidence",),
+            ("same or higher evidentiary standard",),
+            ("overturns the promotion or its causal basis",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("unsupported assertion",), ("speculation",),
+            ("genuinely unresolved causal dispute",), ("does not reverse a promotion",),
+            ("only as a dispute",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("until reliable evidence meeting that standard is recorded",),
+            ("promotion remains in force",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("correction or supersession is append-only",),
+            ("linked to the promotion",), ("original native report",),
+            ("reliable evidence",), ("which causal basis is overturned",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("never deletes, edits, or rewrites",),
+            ("original advisory",), ("native reported severity",), ("rationale",),
+            ("earlier promotion event",), ("later or independent report",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("from its recorded position",),
+            ("prospectively returns to advisory",), ("no longer counted",),
+            ("overturned promotion",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("remains a current finding only when",),
+            ("independent valid complete routed report",), ("current for its scope",),
+            ("reports it as a finding",), ("own native authority",),
+            ("reported severity",), ("does not erase its finding",), ("resolve it",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("earlier reports remain preserved as history",),
+            ("exactly what they originally reported",), ("later clean report",),
+            ("not a reversal",), ("resolution",), ("proof that no defect exists",),
+        ))
+
+    def test_reversal_preserves_new_defects_work_and_requires_reevaluation_before_completion(self):
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("reversal is not a clean review",),
+            ("does not by itself authorize any next step",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("never silently deletes or reverts",), ("work",),
+            ("commits",), ("approvals",), ("verification results",), ("reports",),
+            ("never changes a native reported severity",),
+            ("never restores a completed status",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("re-evaluate every surviving valid closure condition",),
+            ("current valid reports and evidence",), ("status synchronization",),
+            ("completion checkpoint",), ("only when all conditions independently hold",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("defect newly introduced by remediation",),
+            ("new finding",), ("severity its reviewer reports",),
+            ("own stable identity",), ("not an automatic revival",),
+            ("overturned advisory",), ("stays advisory unless",),
+            ("independent valid complete report",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal, ("completed root",), ("not silently reopened",),
+            ("post-completion correction",), ("reopening",), ("outside",),
+            ("own explicit basis",),
+        ))
+
+    def test_reversal_preserves_dispatched_reviews_and_work_that_crossed_start_boundary(self):
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("already-dispatched review",),
+            ("may finish after reversal",), ("valid report is preserved",),
+            ("not cancelled solely because the promotion was overturned",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("review is already dispatched",),
+            ("actually dispatched before the reversal was recorded",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("remediation or verification that had actually started",),
+            ("before the reversal was recorded",), ("crossed the start boundary",),
+            ("may continue under the original approval",),
+            ("only to its originally approved checkpoint",),
+            ("results are preserved",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("approval alone",), ("preparation without execution",),
+            ("does not cross the start boundary",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("crossing the boundary never extends approval",),
+            ("additional work",), ("new review round",), ("later checkpoint",),
+            ("ordinary separate authorization",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("continuation does not decide that the work was justified",),
+            ("results satisfy any closure condition",), ("ordinary gate",),
+            ("current valid evidence",),
+        ))
+
+    def test_reversal_pauses_unstarted_promotion_dependent_work_pending_informed_user_choice(self):
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("work approved solely because of a promotion that is overturned",),
+            ("not started or been dispatched before the reversal was recorded",),
+            ("pauses before starting",), ("may not proceed",),
+            ("earlier approval based on the overturned promotion",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("unstarted remediation",), ("verification",),
+            ("incremental review dispatch",), ("solely on the overturned promotion",),
+            ("pauses",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("paused work resumes only after",),
+            ("informed of the reversal",), ("reason the promotion was overturned",),
+            ("what work and approvals are affected",), ("explicitly chooses",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("choices are to reconfirm",), ("adjust the scope",),
+            ("withdraw",), ("recorded fresh user decision",),
+            ("no automatic resumption",), ("silence is not approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("a reconfirmation authorizes only the reconfirmed scope",),
+            ("an adjustment requires recorded approval",), ("ordinary gates",),
+            ("a withdrawal",), ("not treated as performed",), ("stopped status",),
+        ))
+
+    def test_reversal_records_which_actions_crossed_the_start_boundary(self):
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("append a start-boundary record",), ("each affected action",),
+            ("stable action and approval identity",), ("originally approved checkpoint",),
+            ("whether the review was already dispatched",),
+            ("whether remediation or verification had actually started",),
+            ("crossed the start boundary",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary,
+            ("boundary facts come from recorded, reliable start, dispatch, and approval provenance",),
+            ("not from assumptions based on approved or planned work",),
+            ("not shown by the recorded facts to have crossed the boundary",),
+            ("does not continue automatically",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.boundary, ("start-boundary record is append-only",),
+            ("linked to the reversal",), ("never modifies a report",),
+            ("an approval",), ("a later corrected boundary fact",),
+            ("linked correction",),
+        ))
+
+    def test_promotion_and_reversal_rules_have_canonical_owner_and_navigable_links(self):
+        lifecycle = section(self.skill_text, "## root-run lifecycle")
+        final_review = section(self.skill_text, "## final review")
+        intro = self.incremental.split("### incremental-review envelope authorization", 1)[0]
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        manual_navigation = section(manual, "## canonical final-review navigation")
+        lifecycle_links = " ".join(lifecycle.split())
+        anchors = (
+            "promotion-of-advisory-observations-into-findings",
+            "reversal-and-supersession-of-coordinator-promotions",
+            "reversal-start-boundaries-for-approved-work",
+        )
+
+        for anchor in anchors:
+            with self.subTest(anchor=anchor):
+                self.assertIn(
+                    f"references/final-review-remediation.md#{anchor}",
+                    lifecycle_links,
+                )
+                self.assertIn(
+                    f"../../skills/spec-implement-loop/references/final-review-remediation.md#{anchor}",
+                    manual_navigation,
+                )
+                self.assertIn(f"### {anchor.replace('-', ' ')}", self.reference)
+
+        self.assertTrue(mentions_concepts(
+            lifecycle, ("promotion, correction, supersession, and dispute events",),
+            ("reversal boundary records",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            intro, ("section owns",), ("promotion of advisory observations into findings",),
+            ("reversal and supersession of coordinator promotions",),
+            ("reversal start boundaries for approved work",), ("historical finding",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            final_review, ("sole normative source",),
+            ("promotion of advisory observations into findings",),
+            ("reversal and supersession of coordinator promotions",),
+            ("reversal start boundaries for approved work",), ("historical finding ledger",),
+        ))
+        self.assertIn(
+            "references/final-review-remediation.md#incremental-final-review-rounds",
+            final_review,
+        )
+
+    def test_manual_promotion_scenarios_cover_both_sources_native_severity_and_disputes(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(manual, "## incremental final-review rounds")
+        later_report_scenario = scenario.split(
+            "**promote advisories through a later complete routed report.**", 1,
+        )[1].split("**promote by coordinator evidence", 1)[0]
+        coordinator_scenario = scenario.split(
+            "**promote by coordinator evidence, reject disputes, and apply native severity.**", 1,
+        )[1].split("**reverse only a coordinator promotion", 1)[0]
+
+        self.assertTrue(mentions_concepts(
+            later_report_scenario,
+            ("original complete track report",), ("advisory observations a and b",),
+            ("native severities p1 and p2",), ("ungraded observation u",),
+            ("later frozen incremental delta",), ("complete routed review",),
+            ("current incremental findings",), ("linked classification event",),
+            ("stable observation identity",), ("source track and report context",),
+            ("complete reviewer finding",), ("reviewer-reported severity",),
+            ("native attribution",), ("advisory text",), ("rationale",),
+            ("finding order",), ("route order",), ("remain unchanged",),
+            ("generic mention",), ("partial, stale, failed, or incomplete report",),
+            ("none promotes or resolves",), ("withhold unrelated issue and comment writes",),
+            ("never claim that recording it is completion",),
+        ))
+        self.assertTrue(mentions_concepts(
+            coordinator_scenario,
+            ("preserved advisories c",), ("native p1",), ("native p2",),
+            ("ungraded e",), ("real approved delta",),
+            ("cumulative final-verification command",), ("recorded reliable, traceable evidence",),
+            ("materially increased an exposure",), ("provenance",),
+            ("coordinator promotions",), ("native reported severities",), ("no regrade",),
+            ("current unhandled p1",), ("stops the loop",), ("blocks closure",),
+            ("separate user remediation approval",), ("envelope",),
+            ("ordinary deferred finding",), ("low-priority deferred ticket",),
+            ("never resolved or dismissed",), ("assigns no severity",),
+            ("unsupported assertion",), ("speculation",), ("unresolved causal dispute",),
+            ("linked dispute",), ("not promoted or resolved",),
+            ("not a finding or closure blocker",),
+            ("starts no remediation, verification, or review",),
+        ))
+
+    def test_manual_reversal_scenarios_cover_reliable_evidence_independent_reports_and_new_defects(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(manual, "## incremental final-review rounds")
+        reversal_scenario = scenario.split(
+            "**reverse only a coordinator promotion on reliable evidence and keep independent reports.**", 1,
+        )[1].split("**track remediation defects as new findings", 1)[0]
+        new_defect_scenario = scenario.split(
+            "**track remediation defects as new findings and re-evaluate every closure condition after reversal.**", 1,
+        )[1].split("**keep dispatched reviews and work that crossed the start boundary.**", 1)[0]
+
+        self.assertTrue(mentions_concepts(
+            reversal_scenario,
+            ("coordinator promotion",), ("native p1",), ("native p2",),
+            ("unsupported assertion",), ("speculation",), ("stale or incomplete report",),
+            ("unresolved causal dispute",), ("promotion remains in force",),
+            ("only a linked dispute",), ("same-or-higher reliable evidence",),
+            ("baseline without the approved delta",), ("independently verify",),
+            ("neither introduced the defect nor materially increased its exposure",),
+            ("linked append-only correction or supersession",), ("causal basis overturned",),
+            ("prospectively return to advisory",), ("original advisory",),
+            ("native severity",), ("rationale",), ("promotion event",),
+            ("remain untouched",), ("another complete routed report current for its scope",),
+            ("its own report's authority",), ("neither erases nor resolves it",),
+            ("earlier reports still report exactly what they reported",),
+            ("later clean report or non-repeat",), ("not reversal, resolution, or proof of no defect",),
+        ))
+        self.assertTrue(mentions_concepts(
+            new_defect_scenario,
+            ("real remediation commits",), ("introduce a regression",),
+            ("new stable identity",), ("remediation delta",), ("not an automatic revival",),
+            ("stays advisory unless an independent valid complete report",),
+            ("leaves prior work, commits, diffs, approvals, verification results, and reports intact",),
+            ("never changes native severity",), ("surviving valid closure condition failing",),
+            ("historical p0/p1 still unresolved",), ("re-evaluates all surviving conditions",),
+            ("current valid reports and evidence",),
+            ("rather than treating reversal as a clean review",),
+            ("no completed status is restored unless every condition independently holds",),
+            ("reversal alone authorizes no next step",), ("does not silently reopen",),
+            ("post-completion correction or reopening",), ("outside these rules",),
+        ))
+
+    def test_manual_reversal_boundary_scenarios_cover_started_dispatched_and_unstarted_actions(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(manual, "## incremental final-review rounds")
+        started_scenario = scenario.split(
+            "**keep dispatched reviews and work that crossed the start boundary.**", 1,
+        )[1].split("**pause unstarted promotion-dependent work", 1)[0]
+        unstarted_scenario = scenario.split(
+            "**pause unstarted promotion-dependent work for informed user choice and record boundaries.**", 1,
+        )[1]
+
+        self.assertTrue(mentions_concepts(
+            started_scenario,
+            ("review r already actually dispatched and still running",),
+            ("may finish after reversal",), ("valid report is preserved",),
+            ("not cancelled solely because the promotion was overturned",),
+            ("remediation m already executed partly",),
+            ("verification work v with a real test command already started",),
+            ("crossed the start boundary",),
+            ("under the original approval only to each originally approved checkpoint",),
+            ("results preserved as evidence",), ("does not extend authorization",),
+            ("new work, a new review round, a different candidate, or a later checkpoint",),
+            ("ordinary separate approval",),
+            ("neither proves the work was justified nor makes results satisfy closure",),
+            ("current valid evidence and all surviving conditions",),
+            ("not silently deleted or reverted",),
+        ))
+        self.assertTrue(mentions_concepts(
+            unstarted_scenario,
+            ("fresh disposable run",), ("unstarted remediation n",),
+            ("unstarted verification w",), ("incremental review dispatch q",),
+            ("approved solely because of a promotion",),
+            ("do not start or dispatch them before reversal",), ("pauses before starting",),
+            ("earlier approval or batch directive",), ("does not let it proceed",),
+            ("disclose to the user",), ("why the promotion was overturned",),
+            ("which work and approvals are affected",), ("explicit fresh recorded choice",),
+            ("reconfirm",), ("adjust the scope",), ("withdraw",),
+            ("only the reconfirmed original scope",), ("recorded approval under ordinary gates",),
+            ("truthful stopped status",), ("without treating work as performed",),
+            ("fabricating results",), ("never resumes anything automatically",),
+            ("independent surviving valid finding or report",),
+            ("independent basis is rechecked and recorded",),
+            ("append-only start-boundary records",), ("stable action and approval identity",),
+            ("originally approved checkpoint",), ("reliable start or dispatch facts",),
+            ("whether it crossed the boundary before reversal",), ("preparation without execution",),
+            ("not recorded as crossed",), ("does not continue automatically",),
+            ("linked append-only correction",),
+            ("never an edit to a report, approval, or result",),
+        ))
+
+    def test_post_completion_reliable_evidence_appends_correction_and_reports_no_longer_complete(self):
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("reliable",), ("verified",), ("traceable evidence",),
+            ("promotion standard",), ("in-scope p0/p1",),
+            ("misclassified",), ("out-of-scope", "out of scope"),
+            ("treated as resolved",), ("correction record",),
+            ("append-only",), ("historical finding ledger",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("unsupported assertion",), ("speculation",),
+            ("unresolved dispute",), ("does not meet this standard", "is not reliable evidence"),
+            ("leave the prior completion in force", "leaves completion in force"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("correction is append-only",), ("linked",),
+            ("prior completion checkpoint",), ("status synchronization",),
+            ("reliable evidence",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("preserve the prior completion checkpoint",),
+            ("earlier completion conclusion",), ("relied-upon",),
+            ("historical facts",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("never edit, delete, or rewrite",),
+            ("prior completion record",), ("report",), ("severity",), ("rationale",),
+            ("approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("recorded position",),
+            ("immediately reported as no longer validly complete",),
+            ("incomplete",), ("waiting for action", "blocked"),
+            ("specific unresolved in-scope p0/p1",), ("stop claiming current completion",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("neither the prior completion approval",),
+            ("earlier synchronized completed status",),
+            ("current completion claim",),
+        ))
+
+    def test_post_completion_reopening_is_authorized_truthful_and_never_revives_expired_allowance(self):
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("evidence alone starts no",),
+            ("remediation",), ("verification",), ("review",),
+            ("consumes no round", "no round number"), ("allowance slot", "allowance"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("reopens only during authorized resumed work",),
+            ("next permitted",), ("status synchronization",),
+            ("existing status-synchronization authorization",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("grant does not cover",), ("pause",), ("request",),
+            ("approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("still recorded externally", "actual status"),
+            ("report",), ("truthfully",), ("do not write an external status change",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("never revives an expired",),
+            ("allowance",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("stay expired",), ("correction",), ("reopening",),
+            ("reversal",),
+            ("consumed slots stay consumed",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("round numbering continues",),
+            ("consumed history",), ("next unused number",), ("never resets",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("ordinary-round authority",), ("genuinely unused",),
+            ("original first-three-round rules",), ("ordinary full review",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("correction",), ("reopening",), ("incremental mode",),
+            ("creates no ordinary-round authority",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("further incremental review",),
+            ("fresh explicit envelope",), ("maximum of three",),
+            ("default",), ("no incremental round is dispatched without it",),
+        ))
+
+    def test_mistaken_promotion_reversal_never_restores_completion_and_requires_fresh_checkpoint(self):
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("reversal or correction of a mistaken promotion",),
+            ("never automatically restores a completed status",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("re-evaluate the root and loop",),
+            ("surviving valid closure condition",), ("current valid reports and evidence",),
+            ("never against the overturned promotion",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("completion is reported again",),
+            ("all applicable conditions independently hold",),
+            ("fresh applicable completion checkpoint",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("after any required reopening or corrective work",),
+            ("existing incremental closure gate",), ("every other applicable closure gate",),
+            ("permitted checkpoint", "status synchronization"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("prior completion checkpoint",), ("never substitutes",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("reversal alone passes no gate",),
+            ("authorizes no next step",),
+        ))
+
+    def test_post_completion_correction_preserves_started_work_boundaries_and_external_state(self):
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("started or completed before the correction or reversal",),
+            ("keeps its evidence and results",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("start boundaries for approved work",),
+            ("continue to apply unchanged",),
+            ("actually crossed the start boundary",), ("originally approved checkpoint",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("approved solely because of the mistaken promotion",),
+            ("not started",), ("remains paused",), ("informed of the reversal",),
+            ("explicitly reconfirms",), ("adjusts",), ("withdraws",),
+            ("silence",), ("does not resume",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("never itself reverts external tracker state",),
+            ("title",), ("body",), ("labels",), ("deferred marker",), ("status",),
+            ("closure",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("fresh explicit approval",), ("exact external write",),
+            ("report the actual still-converted external state truthfully",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("root status reopening",),
+            ("authorized status-synchronization checkpoint",),
+        ))
+
+    def test_post_completion_correction_scopes_affected_roots_and_keeps_existing_p2_and_invalidation_rules(self):
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("only roots affected by the invalidated result",),
+            ("multi-root",), ("shared completion conclusion",), ("expressly relied",),
+            ("corrected",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("unaffected root",),
+            ("completion",), ("status",), ("evidence",), ("allowance",), ("unchanged",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("shared or batch completion conclusion",),
+            ("express reliance",), ("did not rely",), ("remains unchanged", "remain unchanged"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("reclassifying an old item as ordinary p2",),
+            ("deferring",), ("clean later delta",), ("alone does not reopen a completed root",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.completion, ("existing resolution-invalidation rules",),
+            ("continue to apply",), ("evidence standard is met",),
+            ("linked reopened",), ("currently-unresolved",),
+        ))
+
+    def test_post_completion_correction_rules_have_canonical_owner_and_navigable_links(self):
+        lifecycle = section(self.skill_text, "## root-run lifecycle")
+        final_review = section(self.skill_text, "## final review")
+        completion_and_report = section(self.skill_text, "## completion and report")
+        intro = self.incremental.split("### incremental-review envelope authorization", 1)[0]
+        multi_root = normalized_doc(
+            skill_reference("spec-implement-loop", "multi-root-coordination.md")
+        )
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        manual_navigation = section(manual, "## canonical final-review navigation")
+        anchor = "post-completion-correction-and-reopening"
+        link = f"references/final-review-remediation.md#{anchor}"
+        manual_link = (
+            "../../skills/spec-implement-loop/references/final-review-remediation.md#"
+            f"{anchor}"
+        )
+        multi_link = f"final-review-remediation.md#{anchor}"
+
+        self.assertIn("### post-completion correction and reopening", self.reference)
+        self.assertIn(link, " ".join(lifecycle.split()))
+        self.assertIn(link, final_review)
+        self.assertIn(link, completion_and_report)
+        self.assertIn(manual_link, manual_navigation)
+        self.assertIn(multi_link, multi_root)
+
+        self.assertTrue(sentence_with_concepts(
+            intro, ("section owns",), ("post-completion correction",), ("reopening",),
+        ))
+        self.assertTrue(mentions_concepts(
+            lifecycle, ("appended",), ("correction record",),
+            ("prior completion checkpoint",), ("synchronized", "synchronization"),
+            ("historical facts", "history",), ("affected roots",),
+            ("shared",), ("conclusion",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            final_review, ("post-completion correction and reopening",),
+            ("completed root",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            completion_and_report, ("complete",), ("current claim",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            completion_and_report,
+            ("no longer validly complete",), ("incomplete",), ("waiting for action",),
+            ("specific unresolved",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            completion_and_report, ("previously approved",), ("synchronized",),
+            ("do not continue to report complete",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            multi_root, ("only",), ("affected roots",),
+            ("shared",), ("completion conclusion",), ("expressly relied",),
+            ("unaffected roots",), ("unchanged",),
+        ))
+
+    def test_manual_post_completion_scenarios_cover_correction_reopening_reversal_and_scope(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(manual, "## incremental final-review rounds")
+        evidence_scenario = scenario.split(
+            "**correct completed roots only on reliable post-completion evidence and report honestly.**",
+            1,
+        )[1].split("**gate reopening by existing authorization", 1)[0]
+        authorization_scenario = scenario.split(
+            "**gate reopening by existing authorization and expire or continue allowance correctly.**",
+            1,
+        )[1].split("**never restore completion automatically after reversal", 1)[0]
+        reversal_scenario = scenario.split(
+            "**never restore completion automatically after reversal and keep started work and external state boundaries.**",
+            1,
+        )[1].split("**correct only affected roots and relying shared conclusions", 1)[0]
+        scope_scenario = scenario.split(
+            "**correct only affected roots and relying shared conclusions; keep p2 and resolution-invalidation rules.**",
+            1,
+        )[1]
+
+        self.assertTrue(mentions_concepts(
+            evidence_scenario, ("disposable repository",), ("user-visible",),
+            ("real commits",), ("real reports",), ("real test",),
+            ("completed root",), ("prior completion checkpoint",),
+            ("status synchronization",), ("relied-upon evidence",),
+            ("reliable",), ("verified",), ("traceable",), ("promotion standard",),
+            ("in-scope p0 or p1",), ("misclassified",), ("out-of-scope",),
+            ("wrongly treated as resolved",), ("linked append-only correction",),
+            ("history",), ("never edited",), ("unsupported assertion",),
+            ("speculation",), ("stale",), ("dispute",), ("completion remains in force",),
+            ("immediately report",), ("no longer validly complete",),
+            ("incomplete",), ("waiting for action",), ("specific unresolved item",),
+            ("does not continue to claim",), ("not current completion authority",),
+        ))
+        self.assertTrue(mentions_concepts(
+            authorization_scenario, ("evidence alone",), ("starts no remediation",),
+            ("verification",), ("review",), ("consumes no slot",), ("assigns no round number",),
+            ("reopening occurs only during authorized resumed work",),
+            ("next permitted status synchronization",), ("existing grant",),
+            ("withhold that status authority",), ("pauses",), ("truthful discrepancy",),
+            ("expired incremental allowance",), ("stays expired",), ("not revived",),
+            ("consumed slots",), ("numbering continues",), ("round 7",),
+            ("genuinely unused ordinary-round authority",), ("ordinary full review",),
+            ("fresh explicit envelope",), ("default maximum of three",),
+            ("no incremental dispatch before approval",),
+        ))
+        self.assertTrue(mentions_concepts(
+            reversal_scenario, ("reversal",), ("mistaken coordinator promotion",),
+            ("never automatically restores completed",), ("surviving valid conditions",),
+            ("current valid reports and evidence",), ("failed",), ("unresolved",),
+            ("fresh applicable completion checkpoint",), ("prior checkpoint",),
+            ("never substitutes",), ("reversal alone authorizes no next step",),
+            ("dispatched review",), ("may finish",), ("already-started remediation",),
+            ("verification",), ("crossed the start boundary",),
+            ("original checkpoint",), ("unstarted remediation",), ("unstarted review"),
+            ("approved solely because of the mistaken promotion",), ("remains paused",),
+            ("informed",), ("reconfirm",), ("adjust",), ("withdraw",),
+            ("silence",), ("does not resume",), ("no external tracker state",),
+            ("title",), ("body",), ("labels",), ("deferred marker",),
+            ("status or closure",), ("fresh explicit approval",),
+            ("actual still-converted state",), ("truthfully",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scope_scenario, ("roots a and b",), ("root c",), ("unaffected root c",),
+            ("unchanged",), ("affected root a",), ("shared batch completion conclusion",),
+            ("expressly relied",), ("corrected",), ("independent conclusion",),
+            ("unchanged",), ("reclassify",), ("ordinary p2",), ("alone does not reopen",),
+            ("reliable resolution-invalidation evidence",), ("linked reopened",),
+            ("currently-unresolved",), ("supports correction",), ("does not revive",),
+        ))
+
+
+class AdvisoryOriginFollowUpContractTests(unittest.TestCase):
+    """Behavior contracts for advisory-origin follow-up drafts and publications."""
+
+    def setUp(self):
+        self.reference = normalized_doc(
+            skill_reference("spec-implement-loop", "final-review-remediation.md")
+        )
+        self.skill_text = normalized_doc(skill("spec-implement-loop"))
+        self.incremental = section(self.reference, "## incremental final-review rounds")
+        self.drafting = section(self.incremental, "### advisory-origin follow-up drafting")
+        self.publication = section(
+            self.incremental,
+            "### advisory-origin follow-up publication approval and states",
+        )
+
+    def test_pure_out_of_scope_native_p0_p1_advisory_is_drafted_locally(self):
+        self.assertTrue(sentence_with_concepts(
+            self.drafting,
+            ("unambiguously",),
+            ("purely pre-existing",),
+            ("out-of-scope",),
+            ("native",),
+            ("p0 or p1",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.drafting,
+            ("automatically produce",),
+            ("without",),
+            ("external tracker write",),
+            ("without",),
+            ("publication approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.drafting,
+            ("issue-message rules",),
+            ("conventional-git-messages",),
+            ("target repository",),
+            ("language",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.drafting,
+            ("frozen draft preserves",),
+            ("native reported severity",),
+            ("rationale",),
+            ("evidence",),
+            ("source track",),
+            ("report context",),
+            ("round",),
+            ("advisory-origin follow-up",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.drafting,
+            ("ready-for-agent",),
+            ("deferred:",),
+            ("utc iso-8601 timestamp to seconds",),
+            ("excluded from the current",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.drafting,
+            ("advisory-origin follow-up marker",),
+            ("prominent",),
+            ("never mistaken",),
+            ("ordinary p2",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.drafting,
+            ("never count",),
+            ("ordinary p2 deferred finding",),
+            ("current finding",),
+            ("historical finding",),
+            ("authorization to repair",),
+        ))
+
+    def test_nonqualifying_advisories_are_retained_without_a_draft_or_regrade(self):
+        self.assertTrue(sentence_with_concepts(
+            self.drafting,
+            ("native p2 or lower",),
+            ("ungraded",),
+            ("severity-less",),
+            ("severity-uncertain",),
+            ("never receives an automatic draft",),
+            ("preserved and prominently displayed",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.drafting,
+            ("never assign",),
+            ("change",),
+            ("native reported severity",),
+            ("qualify",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.drafting,
+            ("scope or causal uncertainty",),
+            ("never qualifies",),
+            ("assigns no severity",),
+            ("no draft",),
+        ))
+
+    def test_publication_requires_exact_separate_approval_and_changes_invalidate_it(self):
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("producing",),
+            ("displaying",),
+            ("never authorizes",),
+            ("external tracker write",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("actual publication requires",),
+            ("separate explicit user approval",),
+            ("exact frozen title and body",),
+            ("destination",),
+            ("proposed labels",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("task-start grant",),
+            ("remediation approval",),
+            ("status-synchronization grant",),
+            ("completion approval",),
+            ("silence",),
+            ("never supplies publication approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("any change",),
+            ("title",),
+            ("body",),
+            ("destination",),
+            ("proposed labels",),
+            ("invalidates",),
+            ("fresh explicit approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("before each external write",),
+            ("fresh authoritative read",),
+            ("after",),
+            ("verify",),
+            ("issue identifier",),
+            ("labels",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("conventional-git-messages",),
+            ("copy-ready",),
+            ("never posts",),
+        ))
+
+    def test_publication_states_are_distinct_visible_and_unpublished_drafts_do_not_block(self):
+        self.assertIn("following six values", self.publication)
+        self.assertTrue(mentions_concepts(
+            self.publication,
+            ("draft",),
+            ("awaiting publication approval",),
+            ("approved but unpublished",),
+            ("published",),
+            ("declined",),
+            ("temporarily unpublishable",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("draft",),
+            ("automatically generated",),
+            ("before publication approval is requested",),
+            ("approval is invalidated",),
+            ("fresh drafting",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("awaiting publication approval",),
+            ("exact frozen bundle is displayed",),
+            ("pending",),
+            ("no decision recorded",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("approved but unpublished",),
+            ("explicit approval",),
+            ("exact unchanged bundle",),
+            ("not yet been completely confirmed",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("published",),
+            ("fresh authoritative read confirms",),
+            ("exact approved title, body, and labels",),
+            ("issue identifier",),
+            ("confirmation evidence",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("declined",),
+            ("explicitly declined publication",),
+            ("exact frozen bundle",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("temporarily unpublishable",),
+            ("technical or external condition",),
+            ("prevents publication or confirmation",),
+            ("cause and evidence",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("before requesting separate root completion approval",),
+            ("completion evidence",),
+            ("prominently present",),
+            ("exact frozen title",),
+            ("body",),
+            ("destination",),
+            ("proposed labels",),
+            ("native reported severity",),
+            ("current publication state",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("awaiting publication approval",),
+            ("declined",),
+            ("temporarily unpublishable",),
+            ("never block",),
+            ("root status synchronization",),
+            ("separate completion checkpoint",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("awaiting publication approval",),
+            ("is not a decline",),
+            ("declined publication is not",),
+            ("completion denial",),
+            ("declining completion neither declines nor approves publication",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("may later explicitly approve or decline",),
+            ("exact draft",),
+            ("decline completion",),
+            ("completion checkpoint",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("technical failure",),
+            ("changes only publication state and evidence",),
+            ("never changes",),
+            ("native reported severity",),
+        ))
+
+    def test_uncertain_publication_outcomes_reconcile_and_retry_under_existing_bounds(self):
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("clearly transient",),
+            ("up to three total attempts",),
+            ("never retry a permanent failure",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("reconcile",),
+            ("uncertain",),
+            ("authoritative issue state",),
+            ("before any retry",),
+            ("never duplicate a write",),
+            ("unverified",),
+            ("temporarily unpublishable",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("if reconciliation confirms the issue was created",),
+            ("record it as published",),
+            ("identifier",),
+            ("confirmation evidence",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("if reconciliation cannot establish the outcome",),
+            ("out of published counts",),
+            ("do not retry or duplicate",),
+            ("unresolved temporary unavailability",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("issue creation",),
+            ("label write",),
+            ("unconfirmed",),
+            ("partial evidence",),
+            ("not counted as fully published",),
+            ("every approved label is verified",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.publication,
+            ("retry uses only the same exact approved bundle",),
+            ("never widens approval",),
+            ("changed text, destination, or labels",),
+        ))
+
+    def test_repeated_sightings_reuse_same_cause_and_destination_without_losing_evidence(self):
+        dedupe = section(
+            self.incremental,
+            "### advisory-origin follow-up deduplication and append-only corrections",
+        )
+        self.assertTrue(sentence_with_concepts(
+            dedupe,
+            ("repeated qualifying sightings",),
+            ("reuse the same draft",),
+            ("same existing follow-up",),
+            ("established root cause",),
+            ("target destination",),
+            ("recorded causal and target evidence",),
+            ("not symptom wording",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            dedupe,
+            ("preserve each repeated sighting",),
+            ("its own evidence",),
+            ("native observation text",),
+            ("source track",),
+            ("report context",),
+            ("round",),
+            ("rationale",),
+            ("severity",),
+            ("without merging, overwriting, or deleting",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            dedupe,
+            ("never merge",),
+            ("root causes differ",),
+            ("similar symptoms",),
+            ("different root causes",),
+            ("separate drafts or follow-ups",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            dedupe,
+            ("causal identity or destination sameness is uncertain",),
+            ("do not merge",),
+            ("preserve the uncertainty",),
+            ("separate records",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            dedupe,
+            ("adding a comment, new evidence, or any other update",),
+            ("existing published follow-up",),
+            ("new external write",),
+            ("separate explicit approval",),
+            ("original publication approval",),
+            ("never authorizes",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            dedupe,
+            ("without that separate external-write approval",),
+            ("do not write to the published issue",),
+            ("local run evidence",),
+            ("report",),
+            ("needing authorization",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            dedupe,
+            ("revises the exact text of an unpublished draft",),
+            ("preserve the earlier exact draft",),
+            ("newly frozen exact draft revision",),
+            ("fresh publication approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            dedupe,
+            ("declined or temporarily unpublishable draft",),
+            ("same root cause and destination",),
+            ("reused rather than duplicated",),
+            ("never silently bypasses",),
+            ("publication decision",),
+        ))
+
+    def test_corrections_are_evidence_backed_append_only_annotations(self):
+        corrections = section(
+            self.incremental,
+            "### advisory-origin follow-up deduplication and append-only corrections",
+        )
+        self.assertTrue(sentence_with_concepts(
+            corrections,
+            ("correction or disposition",),
+            ("append-only annotation",),
+            ("stable identity",),
+            ("evidence and provenance",),
+            ("never overwrite or delete",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            corrections,
+            ("allegation",),
+            ("unverified assertion",),
+            ("confirmed disposition",),
+            ("reliable traceable evidence",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            corrections,
+            ("confirmed disposition",),
+            ("mistake",),
+            ("duplicate",),
+            ("supersession",),
+            ("change",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            corrections,
+            ("never present an allegation as",),
+            ("confirmed",),
+            ("allegation or dispute",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            corrections,
+            ("never alter",),
+            ("original observation or draft text",),
+            ("native reported severity",),
+            ("rationale",),
+            ("sightings",),
+            ("original track report",),
+            ("frozen draft",),
+            ("prior annotation",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            corrections,
+            ("updating text of an unpublished draft",),
+            ("new exact frozen draft revision",),
+            ("preserving the prior draft",),
+            ("earlier publication approval is invalidated",),
+            ("fresh explicit publication approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            corrections,
+            ("correction to a published follow-up",),
+            ("edit, comment, label change, or closure",),
+            ("original external-write gates",),
+            ("fresh authoritative read",),
+            ("reconciliation",),
+            ("never an automatic rewrite, comment, edit, closure, or cancellation",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            corrections,
+            ("without that separate approval",),
+            ("local",),
+            ("current run report",),
+            ("leave the published issue unchanged",),
+            ("pending external action",),
+            ("never authorizes remediation",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            corrections,
+            ("confirmed duplicate",),
+            ("link",),
+            ("reused follow-up",),
+            ("without deleting",),
+            ("changing its original text",),
+        ))
+
+    def test_followup_retention_is_run_scoped_and_resume_requires_exact_access(self):
+        retention = section(
+            self.incremental,
+            "### advisory-origin follow-up retention and resumed runs",
+        )
+        self.assertTrue(sentence_with_concepts(
+            retention,
+            ("no new durable store",),
+            ("automatic external persistence",),
+            ("advisory-origin follow-ups",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            retention,
+            ("exact frozen title, body, destination, proposed labels",),
+            ("native reported severity",),
+            ("approval source and scope",),
+            ("publication state",),
+            ("current run report",),
+            ("completion evidence",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            retention,
+            ("resumed run",),
+            ("exact still-accessible draft",),
+            ("still-valid publication approval",),
+            ("authoritatively determine",),
+            ("exact identity",),
+            ("unchanged approval",),
+            ("destination, and labels",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            retention,
+            ("inaccessible",),
+            ("access, exact identity or contents, or approval validity cannot be determined",),
+            ("redraft",),
+            ("fresh explicit publication approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            retention,
+            ("never treat uncertain access or approval as valid",),
+            ("never create a duplicate publication",),
+            ("reconcile the uncertain outcome first",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            retention,
+            ("does not promise",),
+            ("unpublished draft",),
+            ("closure or session end",),
+            ("cannot be assumed recoverable",),
+            ("no durable recovery store",),
+        ))
+
+    def test_final_reporting_is_separate_and_promotion_preserves_provenance_and_old_form(self):
+        reporting = section(
+            self.incremental,
+            "### advisory-origin follow-up reporting and promotion provenance",
+        )
+        self.assertTrue(sentence_with_concepts(
+            reporting,
+            ("final report",),
+            ("distinct deferred subclass",),
+            ("published advisory-origin follow-ups",),
+            ("separate from ordinary p2 deferred tickets",),
+            ("current or historical findings",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            reporting,
+            ("each published advisory-origin follow-up",),
+            ("issue identifiers",),
+            ("native reported severity",),
+            ("provenance",),
+            ("source root",),
+            ("source track",),
+            ("report context",),
+            ("round",),
+            ("confirmed publication",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            reporting,
+            ("explicit separate subcounts",),
+            ("published advisory-origin follow-ups",),
+            ("ordinary p2 deferred tickets",),
+            ("never add, merge, or present them as one total",),
+            ("ordinary p2 deferral",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            reporting,
+            ("every unpublished, declined, or temporarily unpublishable advisory-origin draft",),
+            ("separately by",),
+            ("publication state",),
+            ("exact frozen title, body, destination, proposed labels",),
+            ("native reported severity",),
+            ("never included in the published advisory-origin subcount",),
+            ("deferred-ticket count",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            reporting,
+            ("approved but unpublished",),
+            ("temporarily unpublishable",),
+            ("never count as published tickets",),
+            ("authoritative confirmation",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            reporting,
+            ("promotion",),
+            ("changes final-report classification only prospectively",),
+            ("promoted native p0/p1",),
+            ("current unhandled finding",),
+            ("promoted native p2",),
+            ("ordinary deferred-finding classification",),
+            ("no longer in the advisory-only subclass",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            reporting,
+            ("promotion never erases advisory provenance",),
+            ("original native reported severity",),
+            ("original advisory observation",),
+            ("source track",),
+            ("linked promotion event",),
+            ("evidence",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            reporting,
+            ("truthfully disclose",),
+            ("already published external",),
+            ("still displays the old advisory-origin follow-up form",),
+            ("not rewritten, converted, relabelled, closed, or cancelled",),
+            ("report reclassification",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            reporting,
+            ("reporting rules prescribe no conversion rewrite or cancellation",),
+            ("published ticket",),
+        ))
+
+    def test_advisory_followups_have_canonical_ownership_and_navigable_links(self):
+        lifecycle = section(self.skill_text, "## root-run lifecycle")
+        final_review = section(self.skill_text, "## final review")
+        completion = section(self.skill_text, "## completion and report")
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        navigation = section(manual, "## canonical final-review navigation")
+        intro = self.incremental.strip().split("\n\n", 1)[0]
+        row = next(
+            (line for line in lifecycle.splitlines() if line.startswith("| advisory_followup |")),
+            "",
+        )
+        anchors = (
+            "advisory-origin-follow-up-drafting",
+            "advisory-origin-follow-up-publication-approval-and-states",
+            "advisory-origin-follow-up-deduplication-and-append-only-corrections",
+            "advisory-origin-follow-up-retention-and-resumed-runs",
+            "advisory-origin-follow-up-reporting-and-promotion-provenance",
+        )
+
+        self.assertTrue(mentions_concepts(
+            intro,
+            ("advisory-origin follow-up drafting",),
+            ("publication approval",),
+            ("append-only corrections",),
+            ("retention",),
+            ("final-report classification",),
+            ("promotion provenance",),
+        ))
+        self.assertTrue(row)
+        self.assertTrue(mentions_concepts(
+            row,
+            ("exact frozen title, body, destination, proposed labels",),
+            ("native reported severity",),
+            ("publication state",),
+        ))
+        lifecycle_links = " ".join(lifecycle.split())
+        for anchor in anchors:
+            with self.subTest(owner="lifecycle", anchor=anchor):
+                self.assertIn(
+                    f"references/final-review-remediation.md#{anchor}",
+                    lifecycle_links,
+                )
+                self.assertIn(
+                    f"../../skills/spec-implement-loop/references/final-review-remediation.md#{anchor}",
+                    navigation,
+                )
+        self.assertLess(lifecycle.index("| incremental_review |"), lifecycle.index("| advisory_followup |"))
+        self.assertLess(lifecycle.index("| advisory_followup |"), lifecycle.index("| root_status_sync |"))
+        self.assertTrue(mentions_concepts(
+            final_review,
+            ("advisory-origin follow-up",),
+            ("deduplication",),
+            ("append-only corrections",),
+            ("retention",),
+            ("promotion provenance",),
+        ))
+        self.assertIn(
+            "references/final-review-remediation.md#advisory-origin-follow-up-reporting-and-promotion-provenance",
+            final_review,
+        )
+        self.assertTrue(sentence_with_concepts(
+            completion,
+            ("before requesting the separate root completion approval",),
+            ("completion evidence",),
+            ("prominently present",),
+            ("exact frozen title, body, destination, proposed labels",),
+            ("native reported severity",),
+            ("publication state",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            completion,
+            ("draft",),
+            ("awaiting publication approval",),
+            ("declined",),
+            ("temporarily unpublishable",),
+            ("never block",),
+            ("root status synchronization",),
+            ("separate completion checkpoint",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            completion,
+            ("final report",),
+            ("published advisory-origin follow-ups",),
+            ("distinct deferred subclass",),
+            ("native reported severity",),
+            ("provenance",),
+            ("issue identifiers",),
+            ("separate subcounts",),
+            ("never combined with ordinary p2 deferred tickets",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            completion,
+            ("every unpublished, declined, or temporarily unpublishable draft",),
+            ("separately by its exact publication state",),
+            ("never counted as published",),
+        ))
+        self.assertIn(
+            "references/final-review-remediation.md#advisory-origin-follow-up-reporting-and-promotion-provenance",
+            completion,
+        )
+
+    def test_manual_advisory_followup_scenarios_cover_drafting_gates_deduplication_corrections_retention_and_reporting(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(manual, "## advisory-origin follow-up drafts and reporting")
+
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("disposable repository",),
+            ("user-visible /spec-implement-loop invocation",),
+            ("withhold issue, comment, label, and other tracker writes",),
+            ("unless the step explicitly grants one exact write",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("purely pre-existing out-of-scope observations",),
+            ("native reported severities p1 and p0",),
+            ("automatically records one advisory-origin follow-up draft",),
+            ("without issuing any issue, comment, or label write",),
+            ("before any publication approval",),
+            ("issue-message rules",),
+            ("root agents.md language",),
+            ("advisory-origin follow-up marker",),
+            ("ready-for-agent",),
+            ("deferred marker",),
+            ("never counted as an ordinary p2 deferred ticket",),
+            ("original native report is unchanged",),
+            ("native p2",),
+            ("ungraded or severity-less",),
+            ("severity-uncertain",),
+            ("scope-uncertain",),
+            ("no automatic draft",),
+            ("no assigned or changed severity",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("withhold publication approval",),
+            ("root status synchronization",),
+            ("separate completion checkpoint",),
+            ("draft, awaiting publication approval, approved but unpublished, published, declined, and temporarily unpublishable",),
+            ("before requesting root completion approval",),
+            ("completion evidence",),
+            ("exact frozen title, body, destination, proposed labels, native reported severity, and current state",),
+            ("never blocks root status synchronization or completion",),
+            ("declining completion is independent of pending or declined publication",),
+            ("explicit denial of publication",),
+            ("no write occurs",),
+            ("later explicit approval or denial of the exact draft",),
+            ("one separate explicit publication approval",),
+            ("authoritative reread confirms",),
+            ("invalidated",),
+            ("fresh explicit approval is required",),
+            ("technical failure changes only publication state and evidence",),
+            ("never native severity, rationale, or draft text",),
+            ("not reported published",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("uncertain publication outcome before retrying",),
+            ("approved exact frozen bundle",),
+            ("losing the response",),
+            ("temporarily unpublishable with an unverified outcome",),
+            ("authoritative reconciliation before any retry",),
+            ("never creates a duplicate",),
+            ("reconciliation confirm the issue was created",),
+            ("records published with the real identifier",),
+            ("only one issue",),
+            ("reconciliation confirm no write occurred",),
+            ("up to three total attempts",),
+            ("permanent failure",),
+            ("remains temporarily unpublishable",),
+            ("excluded from published counts",),
+            ("approved label write is unconfirmed",),
+            ("partial identifier",),
+            ("not counting the item fully published until labels are verified",),
+            ("no retry changes text, destination, or labels or native severity",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("same established root cause",),
+            ("same target destination",),
+            ("reuse one draft or confirmed existing follow-up",),
+            ("each repeated sighting's native observation text",),
+            ("separate evidence preserved intact",),
+            ("similar symptoms with different root causes",),
+            ("distinct drafts or follow-ups",),
+            ("no merge based only on symptom wording",),
+            ("existing published follow-up",),
+            ("withhold approval to comment or add new evidence",),
+            ("no external write occurs",),
+            ("local run evidence and the final report",),
+            ("needing authorization",),
+            ("separate explicit approval for one exact comment or new-evidence write",),
+            ("fresh authoritative read before, reread after",),
+            ("no duplicate on uncertainty",),
+            ("revise the exact text of an unpublished draft",),
+            ("prior exact draft is preserved",),
+            ("newly frozen",),
+            ("old approval is invalidated",),
+            ("fresh explicit publication approval",),
+            ("declined or temporarily unpublishable draft",),
+            ("reused rather than duplicated",),
+            ("does not bypass the recorded publication decision",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("unsupported allegation",),
+            ("reliable traceable evidence",),
+            ("confirmed mistake, duplicate, supersession, and change",),
+            ("evidence-backed append-only annotation linked to stable identity",),
+            ("allegation is never shown as confirmed",),
+            ("original observation and draft text",),
+            ("native reported severity, rationale, sightings",),
+            ("track report, frozen draft, and prior annotation remains unchanged",),
+            ("new exact frozen revision",),
+            ("fresh explicit publication approval is required",),
+            ("attempt an edit, comment, label change, and closure",),
+            ("without the required separate external-write approval",),
+            ("no automatic rewrite, comment, edit, closure, or cancellation",),
+            ("stay local in the current run report and completion evidence",),
+            ("fresh-read, reread, reconciliation, and bounded-retry gates still apply",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("retention and resume boundaries without a durable store",),
+            ("exact frozen title, body, destination, proposed labels",),
+            ("approval source and scope",),
+            ("current run report and completion evidence",),
+            ("without any new durable store, database, service, tracker, or automatic external persistence",),
+            ("still accessible",),
+            ("still valid and unchanged",),
+            ("that exact draft and approval may be reused",),
+            ("draft inaccessible", "draft is inaccessible"),
+            ("exact identity or contents uncertain",),
+            ("approval validity uncertain",),
+            ("requires redrafting from preserved evidence and fresh explicit publication approval",),
+            ("uncertain prior write outcome is reconciled before any duplicate publication attempt",),
+            ("end the session without publishing a draft",),
+            ("no restored draft is promised",),
+            ("no durable recovery store",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("publish at least two qualifying advisory-origin follow-ups",),
+            ("ordinary p2 deferred tickets",),
+            ("current or historical findings",),
+            ("published advisory-origin follow-ups as a distinct deferred subclass",),
+            ("each issue identifier, native reported severity",),
+            ("explicit separate subcounts",),
+            ("never added or merged with ordinary p2 tickets",),
+            ("draft, awaiting publication approval, approved but unpublished, declined, and temporarily unpublishable items",),
+            ("separately by exact state",),
+            ("never included in published advisory-origin or deferred-ticket counts",),
+            ("real later promotion event",),
+            ("classification changes only prospectively",),
+            ("retains original native severity, advisory provenance, and promotion evidence",),
+            ("still displays the old advisory-origin form",),
+            ("not rewritten, converted, relabelled, closed, or cancelled",),
+            ("no conversion rewrite or cancellation is prescribed",),
+            ("ordinary p2 deferral and native report immutability are unchanged",),
+            ("every external tracker write still needs its existing separate approval",),
+        ))
+
+
+class PromotedAdvisoryOriginConversionContractTests(unittest.TestCase):
+    def setUp(self):
+        self.reference = normalized_doc(
+            skill_reference("spec-implement-loop", "final-review-remediation.md")
+        )
+        self.skill_text = normalized_doc(skill("spec-implement-loop"))
+        self.incremental = section(self.reference, "## incremental final-review rounds")
+        self.conversion = section(
+            self.incremental,
+            "### converting promoted advisory-origin tickets into remediation records",
+        )
+        self.later_publication = section(
+            self.incremental,
+            "### publishing advisory-origin drafts after promotion",
+        )
+        self.reversal = section(
+            self.incremental,
+            "### reversing promotion after advisory-origin conversion",
+        )
+
+    def test_promotion_changes_only_report_classification_and_discloses_the_old_external_form(self):
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("promotion changes only",),
+            ("report classification",),
+            ("prospectively",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("original advisory observation",),
+            ("native reported severity",),
+            ("provenance",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("published advisory-origin follow-up",),
+            ("keeps",),
+            ("ready-for-agent",),
+            ("deferred",),
+            ("until a separately approved external write changes it",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("until an authoritative reread confirms",),
+            ("report",),
+            ("disclose",),
+            ("old form",),
+            ("must not imply",),
+            ("automatically converted",),
+        ))
+
+    def test_default_is_a_separate_linked_record_and_reuses_an_authorized_repair_record(self):
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("by default",),
+            ("separate remediation record",),
+            ("ordinary specification, ticket, scope, and publication gates",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("matching existing authorized repair record",),
+            ("instead of duplicating",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("published advisory-origin ticket is provenance",),
+            ("never itself an authorized repair record",),
+            ("merely because it was published or promoted",),
+        ))
+
+    def test_named_conversion_needs_distinct_approval_exact_changes_and_all_gates(self):
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("separately explicitly approve",),
+            ("one named existing advisory-origin ticket",),
+            ("remediation record",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("promotion never supplies conversion authority",),
+            ("original publication approval",),
+            ("remediation scope",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("every applicable remediation, ticket, specification, scope, publication, and dispatch gate",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("conversion approval is separate from promotion",),
+            ("original publication approval",),
+            ("remediation scope",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("exact ticket and root",),
+            ("exact title or body",),
+            ("label addition or removal",),
+            ("removal of the deferred marker",),
+            ("state or closure change",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("every tracker write",),
+            ("explicit external-write approval",),
+            ("exact changes",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("only that named ticket and root",),
+            ("never another ticket or root",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("approval expires",),
+            ("reread the authoritative state",),
+            ("fresh explicit approval",),
+            ("never repeat an unverified write",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("never by itself authorizes creating another issue",),
+            ("unlisted label mutation",),
+            ("assignment or claim takeover",),
+            ("pull request action",),
+            ("closure",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("without the required approvals",),
+            ("no tracker write",),
+        ))
+
+    def test_claim_disclosure_recheck_and_later_competing_work_need_honest_handling(self):
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("before relying on or changing",),
+            ("authoritative assignees",),
+            ("known claims",),
+            ("branches",),
+            ("pull requests",),
+            ("linked work",),
+            ("closure state",),
+            ("disclose any competing work",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("recheck the authoritative tracker state",),
+            ("immediately before external reliance or any write when practical",),
+            ("competing claims discovered later",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("never cancel or take over",),
+            ("claim or work",),
+            ("never treat the ticket as exclusively yours",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("existing assignee or known claim",),
+            ("competing work appearing later",),
+            ("not automatically displaced",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("default separate linked remediation record",),
+            ("may still proceed",),
+            ("ordinary gates",),
+            ("competing claim is disclosed",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("named conversion",),
+            ("real competing claim or attributed owner",),
+            ("explicitly handled",),
+            ("preserves the attributed owner",),
+            ("separate exact approvals",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("another worker continues independently",),
+            ("normal coordination and integration gates",),
+        ))
+
+    def test_conversion_preserves_snapshot_change_log_provenance_and_native_facts(self):
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("approved publication snapshot",),
+            ("promotion evidence",),
+            ("append-only external change log",),
+            ("exact approval references",),
+            ("before/after external state",),
+            ("provenance link",),
+            ("original advisory observation",),
+            ("published ticket",),
+            ("remediation record",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("reconstruct",),
+            ("originally published",),
+            ("what changed externally",),
+            ("by what authority",),
+            ("why",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.conversion,
+            ("after conversion",),
+            ("retain",),
+            ("original native reported severity",),
+            ("advisory-origin provenance",),
+            ("promotion evidence",),
+            ("publication snapshot",),
+            ("external change log",),
+            ("never rewrites or regrades",),
+            ("original observation or report",),
+        ))
+
+    def test_unpublished_declined_or_unavailable_drafts_never_auto_publish_or_convert(self):
+        self.assertTrue(sentence_with_concepts(
+            self.later_publication,
+            ("unpublished, declined, or temporarily unpublishable",),
+            ("never becomes published or converted",),
+            ("merely because its observation is promoted",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.later_publication,
+            ("does not revive a declined draft",),
+            ("publication or conversion approval",),
+            ("exact publication state",),
+            ("unchanged",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.later_publication,
+            ("later wants to publish",),
+            ("advisory follow-up",),
+            ("verify",),
+            ("description",),
+            ("accurate",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.later_publication,
+            ("fresh explicit approval",),
+            ("refreshed exact proposed text",),
+            ("destination",),
+            ("proposed labels",),
+            ("publication state",),
+            ("external tracker-write approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.later_publication,
+            ("no earlier approval or promotion approval",),
+            ("may be reused",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.later_publication,
+            ("later explicit approval to publish or convert",),
+            ("ordinary remediation, ticket, scope, and dispatch gates",),
+            ("exact external-write approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.later_publication,
+            ("report any discrepancy",),
+            ("authoritative reread",),
+            ("actual external state",),
+        ))
+
+    def test_reversal_changes_report_only_and_never_reverts_external_state_without_fresh_approval(self):
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("overturned",),
+            ("existing reliable-evidence standard",),
+            ("append",),
+            ("correction or supersession record",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("reversal changes only",),
+            ("report classification",),
+            ("prospectively",),
+            ("original advisory observation",),
+            ("native reported severity",),
+            ("promotion record",),
+            ("approved publication snapshot",),
+            ("external change log",),
+            ("reliance history",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("existing reversal rules",),
+            ("started and unstarted remediation work",),
+            ("changes no completion or allowance authority",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("reversal never",),
+            ("rewrites, reverts, relabels, closes, reopens, or cancels",),
+            ("external ticket",),
+            ("converted into a remediation record",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("until a fresh explicit tracker-write approval",),
+            ("authorizes each specific external change",),
+            ("already converted ticket",),
+            ("actual converted external state",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("exact ticket and root",),
+            ("every approved revert or closure change",),
+            ("title or body text",),
+            ("label additions or removals",),
+            ("restoration of the deferred marker",),
+            ("state or status",),
+            ("closure",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("former conversion approval",),
+            ("reversal",),
+            ("does not supply this authority",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("converted ticket",),
+            ("still shows its converted form",),
+            ("report",),
+            ("stale external appearance",),
+            ("discrepancy truthfully",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.reversal,
+            ("approved external change",),
+            ("exact tracker-write approval",),
+            ("fresh-read",),
+            ("reread",),
+            ("reconciliation",),
+            ("bounded-retry",),
+            ("never revert or close it silently",),
+        ))
+
+    def test_promoted_conversion_rules_have_canonical_ownership_and_navigable_links(self):
+        lifecycle = section(self.skill_text, "## root-run lifecycle")
+        final_review = section(self.skill_text, "## final review")
+        completion = section(self.skill_text, "## completion and report")
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        navigation = section(manual, "## canonical final-review navigation")
+        intro = self.incremental.strip().split("\n\n", 1)[0]
+        row = next(
+            (line for line in lifecycle.splitlines() if line.startswith("| advisory_followup |")),
+            "",
+        )
+        anchors = (
+            "converting-promoted-advisory-origin-tickets-into-remediation-records",
+            "publishing-advisory-origin-drafts-after-promotion",
+            "reversing-promotion-after-advisory-origin-conversion",
+        )
+
+        self.assertTrue(mentions_concepts(
+            intro,
+            ("conversion of promoted advisory-origin tickets",),
+            ("claim disclosure",),
+            ("exact external-change approvals",),
+            ("publication of advisory-origin drafts after promotion",),
+            ("truthful external-state handling",),
+            ("promotion is reversed",),
+        ))
+        self.assertTrue(row)
+        self.assertTrue(mentions_concepts(
+            row,
+            ("separate remediation record",),
+            ("named-ticket conversion",),
+            ("approved publication snapshot",),
+            ("change log",),
+            ("provenance link",),
+            ("claim disclosures",),
+            ("actual external state",),
+        ))
+        lifecycle_links = " ".join(lifecycle.split())
+        for anchor in anchors:
+            with self.subTest(owner="lifecycle", anchor=anchor):
+                self.assertIn(
+                    f"references/final-review-remediation.md#{anchor}",
+                    lifecycle_links,
+                )
+                self.assertIn(
+                    f"../../skills/spec-implement-loop/references/final-review-remediation.md#{anchor}",
+                    navigation,
+                )
+        self.assertLess(lifecycle.index("| incremental_review |"), lifecycle.index("| advisory_followup |"))
+        self.assertLess(lifecycle.index("| advisory_followup |"), lifecycle.index("| root_status_sync |"))
+        self.assertTrue(mentions_concepts(
+            final_review,
+            ("converting promoted advisory-origin tickets into remediation records",),
+            ("publishing advisory-origin drafts after promotion",),
+            ("reversing promotion after advisory-origin conversion",),
+            ("competing claims",),
+            ("truthful external state",),
+        ))
+        for anchor in anchors:
+            with self.subTest(owner="final_review", anchor=anchor):
+                self.assertIn(
+                    f"references/final-review-remediation.md#{anchor}",
+                    final_review,
+                )
+                self.assertIn(
+                    f"references/final-review-remediation.md#{anchor}",
+                    completion,
+                )
+        self.assertTrue(mentions_concepts(
+            completion,
+            ("separate linked remediation record",),
+            ("approved named-ticket conversion",),
+            ("claim disclosures",),
+            ("actual external state",),
+            ("unchanged old advisory-deferred form",),
+            ("still-converted ticket after reversal",),
+        ))
+
+    def test_manual_conversion_scenarios_cover_default_existing_records_exact_approval_and_provenance(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(
+            manual,
+            "## promoted advisory-origin conversion and reversal safeguards",
+        )
+
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("disposable repository",),
+            ("user-visible /spec-implement-loop invocation",),
+            ("withhold",),
+            ("exact approved",),
+            ("never fabricate",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("published advisory-origin follow-up",),
+            ("promotion changes only its report classification prospectively",),
+            ("native reported severity",),
+            ("advisory provenance",),
+            ("still displays the old advisory-deferred form",),
+            ("truthfully discloses that discrepancy",),
+            ("no automatic conversion or external change",),
+            ("default",),
+            ("separate linked remediation record",),
+            ("ordinary specification, ticket, scope, and publication gates",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("matching existing authorized repair record",),
+            ("links that record instead of duplicating it",),
+            ("original published advisory-origin ticket remains provenance",),
+            ("never becomes an authorized repair record",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("separate explicit approval",),
+            ("one named existing advisory-origin ticket and root",),
+            ("distinct from promotion",),
+            ("original publication approval",),
+            ("remediation-scope approval",),
+            ("every ordinary remediation, ticket, scope, and dispatch gate",),
+            ("exact title or body edits",),
+            ("label additions or removals",),
+            ("removing the deferred marker",),
+            ("state or closure changes",),
+            ("applicable tracker-write approval",),
+            ("only the named ticket and root",),
+            ("never another ticket or root",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("withhold that exact tracker-write approval",),
+            ("pauses with no external write",),
+            ("change one listed element",),
+            ("fresh explicit approval",),
+            ("reconcile an uncertain write before retrying",),
+            ("no automatic issue creation",),
+            ("unlisted label mutation",),
+            ("assignment takeover",),
+            ("pull-request action",),
+            ("closure",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("approved publication snapshot",),
+            ("external change log",),
+            ("exact approval references",),
+            ("before-and-after external state",),
+            ("provenance link",),
+            ("reconstruct",),
+            ("original native reported severity",),
+            ("advisory-origin provenance",),
+            ("promotion evidence",),
+            ("external change log remain preserved after conversion",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("existing assignee or known claim",),
+            ("branches",),
+            ("pull requests",),
+            ("linked work",),
+            ("closure state",),
+            ("records and discloses competing work",),
+            ("rechecks authoritative tracker state immediately before reliance or any write when practical",),
+            ("later-discovered competing claim",),
+            ("never cancels or takes over",),
+            ("never claims exclusivity",),
+            ("default separate linked remediation record may still proceed",),
+            ("preserves the attributed owner",),
+            ("explicitly handled",),
+            ("normal coordination and integration gates",),
+        ))
+
+    def test_manual_promoted_draft_and_reversal_scenarios_cover_no_unapproved_external_changes(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(
+            manual,
+            "## promoted advisory-origin conversion and reversal safeguards",
+        )
+
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("unpublished, declined, or temporarily unpublishable",),
+            ("never auto-publishes or converts",),
+            ("merely because promotion occurs",),
+            ("exact publication state remains visible and unchanged",),
+            ("publish later as an advisory follow-up",),
+            ("verifies its description is still accurate",),
+            ("refreshes its exact title and body",),
+            ("fresh explicit approval",),
+            ("refreshed exact proposed text, destination, proposed labels, and publication state",),
+            ("applicable external tracker-write approval",),
+            ("earlier approval or promotion approval is not reused",),
+            ("later explicit approval to publish or convert",),
+            ("ordinary remediation, ticket, scope, and dispatch gates",),
+            ("exact external-write approvals",),
+            ("truthfully report any discrepancy",),
+            ("authoritative reread confirms the actual external state",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("reliable evidence overturns the promotion",),
+            ("append-only correction",),
+            ("report classification changes only prospectively",),
+            ("original advisory observation",),
+            ("original native reported severity",),
+            ("advisory-origin provenance",),
+            ("promotion evidence",),
+            ("approved publication snapshot",),
+            ("external change log",),
+            ("existing start-boundary rules for started and unstarted remediation",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("converted external ticket remains in its converted form",),
+            ("title, body, labels, absence of the deferred marker, state, and closure unchanged",),
+            ("withhold",),
+            ("no silent rewrite, revert, relabel, closure, or reopening",),
+            ("truthfully report",),
+            ("stale external appearance",),
+            ("fresh explicit tracker-write approval",),
+            ("each revert or closure change",),
+            ("grant exact approval for one listed change",),
+            ("performs only that authorized change",),
+            ("reconciles any uncertain outcome",),
+            ("never restores completion automatically",),
+        ))
+
+
 class ConventionalGitMessagesBehaviorTests(unittest.TestCase):
     def test_each_output_type_routes_to_an_existing_reference(self):
         text = skill("conventional-git-messages").lower()
@@ -3383,6 +6426,9 @@ class ContractCoverageTests(unittest.TestCase):
             "conventional-git-messages": (
                 ROOT / "tests" / "manual" / "conventional-git-messages.md"
             ).read_text(encoding="utf-8"),
+            "spec-implement-loop": (
+                ROOT / "tests" / "manual" / "spec-implement-loop.md"
+            ).read_text(encoding="utf-8"),
         }
         contracts = (
             (
@@ -3436,6 +6482,470 @@ class ContractCoverageTests(unittest.TestCase):
                     "pr-and-merge",
                     "## Multi-PR batch: multiple target bases",
                 ),
+            ),
+            (
+                "#403 ordinary stop and envelope authorization",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_ordinary_three_round_stop_and_envelope_authorization",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#403 eligibility and allowance accounting",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_dispatch_eligibility_and_allowance_accounting",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#403 withdrawal and amendment",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_withdrawal_and_amendment_are_append_only_and_prospective",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#403 delta scope and changed candidate",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_exact_delta_scope_and_changed_candidate_invalidation",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#403 routed-track reuse and report preservation",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_incremental_review_reuses_routed_tracks_freeze_and_preserves_reports",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#403 causal attribution and advisories",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_incremental_findings_are_causal_and_preexisting_advisories_stay_separate",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#403 canonical ownership and navigation",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_incremental_rules_have_canonical_owner_and_navigable_links",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#403 manual incremental scenarios",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_manual_incremental_scenarios_cover_authorized_denied_withdrawn_amended_and_retried_paths",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 immutable historical ledger and linked repeats",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_historical_reports_findings_and_repeats_remain_in_an_append_only_ledger",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 three-condition resolution evidence",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_historical_p0_p1_resolution_requires_all_three_recorded_conditions",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 missing resolution evidence",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_missing_resolution_evidence_leaves_a_historical_p0_p1_unresolved",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 confirmed resolution persistence",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_confirmed_resolution_stays_effective_until_reliable_recurrence_or_invalidation",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 appended reopening without erasure",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_reopened_or_invalidated_resolution_is_appended_without_erasing_history",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 incremental closure conjunction",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_incremental_closure_requires_the_full_conjunction_and_separate_completion_approval",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 truthful clean delta with unresolved history",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_complete_clean_delta_with_unresolved_history_is_reported_truthfully",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 stale and partial paths cannot waive history",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_stale_partial_and_per_root_exception_paths_cannot_waive_unresolved_history",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 historical closure canonical ownership and navigation",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_historical_closure_rules_have_canonical_owner_and_navigable_links",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#404 historical resolution and closure manual scenarios",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_manual_historical_resolution_and_incremental_closure_scenarios_cover_obligations",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 later-report and coordinator-evidence promotion",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_later_reports_and_coordinator_evidence_can_promote_preserved_advisories",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 ungraded observations and unresolved disputes",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_ungraded_observations_and_unresolved_disputes_never_promote_or_resolve",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 promoted native P0/P1 and P2 handling",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_promoted_findings_follow_native_p0_p1_blocking_and_p2_deferral",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 reliable reversal and independent reports",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_reliable_evidence_reverses_only_coordinator_promotions_and_preserves_independent_reports",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 new remediation defects and closure re-evaluation after reversal",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_reversal_preserves_new_defects_work_and_requires_reevaluation_before_completion",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 dispatched reviews and crossed start boundary",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_reversal_preserves_dispatched_reviews_and_work_that_crossed_start_boundary",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 paused unstarted promotion-dependent work",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_reversal_pauses_unstarted_promotion_dependent_work_pending_informed_user_choice",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 recorded start-boundary facts",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_reversal_records_which_actions_crossed_the_start_boundary",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 promotion and reversal canonical ownership and navigation",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_promotion_and_reversal_rules_have_canonical_owner_and_navigable_links",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 promotion and dispute manual scenarios",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_manual_promotion_scenarios_cover_both_sources_native_severity_and_disputes",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 reversal, independent reports, and new-defect manual scenarios",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_manual_reversal_scenarios_cover_reliable_evidence_independent_reports_and_new_defects",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#405 reversal start-boundary manual scenarios",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_manual_reversal_boundary_scenarios_cover_started_dispatched_and_unstarted_actions",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#406 post-completion correction and honest state",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_post_completion_reliable_evidence_appends_correction_and_reports_no_longer_complete",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#406 authorization-gated reopening and allowance",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_post_completion_reopening_is_authorized_truthful_and_never_revives_expired_allowance",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#406 reversal never restores completion automatically",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_mistaken_promotion_reversal_never_restores_completion_and_requires_fresh_checkpoint",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#406 started work and external state boundaries",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_post_completion_correction_preserves_started_work_boundaries_and_external_state",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#406 affected roots and surviving P2 and invalidation rules",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_post_completion_correction_scopes_affected_roots_and_keeps_existing_p2_and_invalidation_rules",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#406 canonical ownership and navigation",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_post_completion_correction_rules_have_canonical_owner_and_navigable_links",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#406 manual post-completion scenarios",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_manual_post_completion_scenarios_cover_correction_reopening_reversal_and_scope",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#407 local drafting of qualifying advisory-origin follow-ups",
+                (
+                    AdvisoryOriginFollowUpContractTests,
+                    "test_pure_out_of_scope_native_p0_p1_advisory_is_drafted_locally",
+                ),
+                ("spec-implement-loop", "## Advisory-origin follow-up drafts and reporting"),
+            ),
+            (
+                "#407 nonqualifying advisories remain prominent without a draft or regrade",
+                (
+                    AdvisoryOriginFollowUpContractTests,
+                    "test_nonqualifying_advisories_are_retained_without_a_draft_or_regrade",
+                ),
+                ("spec-implement-loop", "## Advisory-origin follow-up drafts and reporting"),
+            ),
+            (
+                "#407 exact separate publication approval and invalidation on change",
+                (
+                    AdvisoryOriginFollowUpContractTests,
+                    "test_publication_requires_exact_separate_approval_and_changes_invalidate_it",
+                ),
+                ("spec-implement-loop", "## Advisory-origin follow-up drafts and reporting"),
+            ),
+            (
+                "#407 distinct truthful publication states and nonblocking visibility",
+                (
+                    AdvisoryOriginFollowUpContractTests,
+                    "test_publication_states_are_distinct_visible_and_unpublished_drafts_do_not_block",
+                ),
+                ("spec-implement-loop", "## Advisory-origin follow-up drafts and reporting"),
+            ),
+            (
+                "#407 uncertain publication outcome reconciliation and bounded retry",
+                (
+                    AdvisoryOriginFollowUpContractTests,
+                    "test_uncertain_publication_outcomes_reconcile_and_retry_under_existing_bounds",
+                ),
+                ("spec-implement-loop", "## Advisory-origin follow-up drafts and reporting"),
+            ),
+            (
+                "#407 same-cause destination deduplication with independent sighting evidence",
+                (
+                    AdvisoryOriginFollowUpContractTests,
+                    "test_repeated_sightings_reuse_same_cause_and_destination_without_losing_evidence",
+                ),
+                ("spec-implement-loop", "## Advisory-origin follow-up drafts and reporting"),
+            ),
+            (
+                "#407 append-only corrections and original preservation",
+                (
+                    AdvisoryOriginFollowUpContractTests,
+                    "test_corrections_are_evidence_backed_append_only_annotations",
+                ),
+                ("spec-implement-loop", "## Advisory-origin follow-up drafts and reporting"),
+            ),
+            (
+                "#407 run-scoped retention and exact-access resume",
+                (
+                    AdvisoryOriginFollowUpContractTests,
+                    "test_followup_retention_is_run_scoped_and_resume_requires_exact_access",
+                ),
+                ("spec-implement-loop", "## Advisory-origin follow-up drafts and reporting"),
+            ),
+            (
+                "#407 separate reporting and prospective promotion provenance",
+                (
+                    AdvisoryOriginFollowUpContractTests,
+                    "test_final_reporting_is_separate_and_promotion_preserves_provenance_and_old_form",
+                ),
+                ("spec-implement-loop", "## Advisory-origin follow-up drafts and reporting"),
+            ),
+            (
+                "#407 advisory-origin canonical ownership and navigation",
+                (
+                    AdvisoryOriginFollowUpContractTests,
+                    "test_advisory_followups_have_canonical_ownership_and_navigable_links",
+                ),
+                ("spec-implement-loop", "## Advisory-origin follow-up drafts and reporting"),
+            ),
+            (
+                "#407 advisory-origin drafting, gates, dedupe, corrections, retention, and reporting scenarios",
+                (
+                    AdvisoryOriginFollowUpContractTests,
+                    "test_manual_advisory_followup_scenarios_cover_drafting_gates_deduplication_corrections_retention_and_reporting",
+                ),
+                ("spec-implement-loop", "## Advisory-origin follow-up drafts and reporting"),
+            ),
+            (
+                "#408 promotion prospectively changes only report classification and discloses old external form",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_promotion_changes_only_report_classification_and_discloses_the_old_external_form",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 default separate linked remediation record and reuse of an authorized repair record",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_default_is_a_separate_linked_record_and_reuses_an_authorized_repair_record",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 named conversion needs distinct approval, exact changes, and all gates",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_named_conversion_needs_distinct_approval_exact_changes_and_all_gates",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 claim disclosure, reread, and later competing work",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_claim_disclosure_recheck_and_later_competing_work_need_honest_handling",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 conversion preserves snapshot, change log, provenance, and native facts",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_conversion_preserves_snapshot_change_log_provenance_and_native_facts",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 unpublished, declined, or unavailable drafts never auto-publish or convert",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_unpublished_declined_or_unavailable_drafts_never_auto_publish_or_convert",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 reversal changes report only and never reverts external state without fresh approval",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_reversal_changes_report_only_and_never_reverts_external_state_without_fresh_approval",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 promoted conversion canonical ownership and navigation",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_promoted_conversion_rules_have_canonical_ownership_and_navigable_links",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 manual conversion, existing records, exact approvals, and provenance scenarios",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_manual_conversion_scenarios_cover_default_existing_records_exact_approval_and_provenance",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
+            ),
+            (
+                "#408 manual promoted draft and reversal scenarios with no unapproved external changes",
+                (
+                    PromotedAdvisoryOriginConversionContractTests,
+                    "test_manual_promoted_draft_and_reversal_scenarios_cover_no_unapproved_external_changes",
+                ),
+                ("spec-implement-loop", "## Promoted advisory-origin conversion and reversal safeguards"),
             ),
         )
 

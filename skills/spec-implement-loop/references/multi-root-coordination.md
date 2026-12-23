@@ -36,6 +36,10 @@ Use this reference only when read-only intake and deduplication in the [main ski
 - In-scope acceptance rework returns to the current batch and the same parallel limit. Pause out-of-scope rework and scope expansion; present the proposed scope change to the user and resume only after renewed scope and task-start authorization are approved.
 - If a newly found root blocks only some selected roots, pause those roots and continue unaffected roots. Do not silently expand the frozen batch.
 
+An incremental-review envelope for named roots follows the canonical [incremental final-review rounds](final-review-remediation.md#incremental-final-review-rounds) rules. Count, consume, withdraw, amend, and expire each named root's incremental-review allowance independently for that root, and never transfer an allowance to another root; these per-root rules do not change the shared batch scheduling, authorization, acceptance, and completion rules above.
+
 ## 6. Complete the batch
 
 The batch stays open until every selected root has reached its completion checkpoint and root close. Confirm each root's acceptance, required reviews, and status synchronization through the main skill's [completion and report procedure](../SKILL.md#completion-and-report); then report the batch complete.
+
+When reliable corrective evidence under the canonical [post-completion correction and reopening](final-review-remediation.md#post-completion-correction-and-reopening) invalidates a completed root, correct only affected roots and any multi-root, batch, or shared completion conclusion that expressly relied on the invalidated result; unaffected roots, and any independent conclusion that did not rely on it, remain unchanged. Report any such shared or batch completion conclusion as no longer validly complete until the affected root is corrected through the canonical reopening and completion rules. Correction never revives an expired allowance or restarts unaffected roots.
