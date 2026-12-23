@@ -2629,6 +2629,534 @@ class SpecImplementLoopBehaviorTests(unittest.TestCase):
         ))
 
 
+def normalized_doc(text):
+    return text.lower().replace("`", "")
+
+
+class IncrementalFinalReviewContractTests(unittest.TestCase):
+    """Behavior contracts for approved incremental final-review rounds."""
+
+    def setUp(self):
+        self.reference = normalized_doc(
+            skill_reference("spec-implement-loop", "final-review-remediation.md")
+        )
+        self.skill_text = normalized_doc(skill("spec-implement-loop"))
+        self.remediation = section(self.reference, "## remediation procedure")
+        self.incremental = section(self.reference, "## incremental final-review rounds")
+        self.envelope = section(
+            self.incremental,
+            "### incremental-review envelope authorization",
+        )
+        self.eligibility = section(
+            self.incremental,
+            "### incremental round eligibility and dispatch",
+        )
+        self.accounting = section(
+            self.incremental,
+            "### envelope accounting, exhaustion, and expiry",
+        )
+        self.withdrawal = section(
+            self.incremental,
+            "### prospective withdrawal and amendment",
+        )
+        self.delta = section(
+            self.incremental,
+            "### exact delta scope, baseline, and freshness",
+        )
+        self.replacement = section(
+            self.incremental,
+            "### changed candidate and replacement rounds",
+        )
+        self.inputs = section(
+            self.incremental,
+            "### incremental review inputs and report preservation",
+        )
+        self.attribution = section(
+            self.incremental,
+            "### causal attribution and advisory observations",
+        )
+
+    def test_ordinary_three_round_stop_and_envelope_authorization(self):
+        self.assertIn("allow at most three rounds", self.remediation)
+        self.assertTrue(sentence_with_concepts(
+            self.remediation, ("round three",), ("p0/p1",), ("final review spec",),
+            ("stop",), ("/to-tickets",), ("fix pass",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.incremental, ("rounds 1-3",), ("full accumulated",),
+            ("remain", "unchanged", "without change"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.incremental, ("round-three",), ("p0/p1",), ("stop",),
+            ("incremental round",), ("never", "not"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("explicit user approval",), ("named root",),
+            ("additional",), ("incremental review rounds",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("default",), ("three",), ("each covered root", "per covered root", "each named root"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("user",), ("fewer", "more", "different"), ("number",),
+            ("named root",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("allowance",), ("never transfers", "does not transfer", "no transfer"),
+            ("between roots", "another root", "root"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("only after",), ("round-three stop", "round-three",),
+            ("separately approved",), ("complete",), ("verification",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("approving remediation",), ("never",),
+            ("envelope",), ("implication", "by implication"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("approving an envelope", "envelope"), ("never",),
+            ("repair",), ("new p0/p1", "p0/p1 finding"),
+        ))
+        final_review = section(self.skill_text, "## final review")
+        self.assertTrue(sentence_with_concepts(
+            final_review, ("--range <starting-oid>...<final-oid>",),
+            ("full commit object ids", "exact object ids"), ("once",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            final_review, ("after the ordinary round-three stop",), ("incremental round",),
+            ("only under",),
+        ))
+
+    def test_dispatch_eligibility_and_allowance_accounting(self):
+        self.assertTrue(sentence_with_concepts(
+            self.envelope, ("before each dispatch",),
+            ("round number",), ("remaining allowance",), ("exact baseline and candidate object ids",),
+            ("commit set",), ("net diff",), ("historical status",), ("frozen inputs",),
+            ("verifies",), ("eligible",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.eligibility, ("active",), ("incremental-review envelope", "envelope", "allowance"),
+            ("at least one unconsumed slot", "unconsumed slot"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.eligibility, ("remediation batch",), ("separately approved",),
+            ("complete",), ("verification",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.eligibility, ("active allowance",), ("complete",), ("verification", "verified"),
+            ("without",), ("fresh per-round user approval", "per-round user approval"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.eligibility, ("allowance",), ("exhausted", "exceeding", "exceeds"),
+            ("blocks", "block", "stop"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.eligibility, ("unapproved change",), ("blocks", "block"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.accounting, ("dispatched incremental round",), ("consumes",),
+            ("exactly one slot", "one slot"), ("regardless",),
+        ))
+        for outcome in ("clean", "p2", "p0/p1", "incomplete", "abstains"):
+            self.assertIn(outcome, self.accounting)
+        self.assertTrue(sentence_with_concepts(
+            self.accounting, ("blocked before dispatch",), ("consumes no slot", "no slot"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.accounting, ("runtime failure",), ("retried",), ("same frozen request and scope",),
+            ("consumes no additional slot", "no additional slot"),
+        ))
+        self.assertTrue(mentions_concepts(
+            self.accounting, ("ordinary rounds are 1, 2, and 3",),
+            ("incremental rounds begin at 4",), ("5, 6",),
+            ("across renewed envelopes",), ("never resets",),
+            ("own rounds separately", "separately"),
+        ))
+        self.assertIn("corrections", self.accounting)
+        self.assertTrue(sentence_with_concepts(
+            self.accounting, ("exhausted",), ("stop",), ("another incremental round",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.accounting, ("after exhaustion",), ("fresh explicit approval",),
+            ("again",), ("three",), ("default",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.accounting, ("unused slots expire",), ("root closes",),
+            ("reopened", "reopening"), ("never",), ("expired slots", "revives"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.accounting, ("after expiry",), ("fresh explicit envelope", "fresh explicit"),
+        ))
+
+    def test_withdrawal_and_amendment_are_append_only_and_prospective(self):
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("withdraw or amend",), ("unspent allowance",), ("per root",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("appended authorization event",), ("original", "approval"),
+            ("intact", "preserved", "never edited"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("prospectively",), ("recorded",), ("dispatch boundaries", "dispatch"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("undispatched rounds",), ("do not dispatch", "stopped", "stop"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("already dispatched",), ("may finish",),
+            ("valid report",), ("never",), ("stale",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("reducing",), ("below",), ("consumed slots",), ("zero",),
+            ("restores no", "restores none", "restore no"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("consumed slots",), ("never restored", "never restored by"),
+            ("withdrawal", "amendment"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("increasing",), ("fresh explicit user approval", "fresh explicit approval"),
+            ("new number",), ("never",), ("default",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("removing",), ("undispatched rounds",),
+            ("without transferring", "no transfer", "never transfers"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("adding or re-adding",), ("explicit approval",), ("naming that root",),
+            ("allowance",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("budget control only",), ("do not revoke", "never revoke"),
+            ("separately approved",), ("completion checkpoint",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("user",), ("separately withdraw", "decline completion"),
+            ("other approvals", "completion"),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.withdrawal, ("valid clean report",), ("completion checkpoint",),
+            ("withdrawing",), ("remaining review budget",),
+        ))
+
+    def test_exact_delta_scope_and_changed_candidate_invalidation(self):
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("exclusive baseline",), ("previous completed review round",),
+            ("frozen final object id",), ("inclusive head",), ("new candidate final object id",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("full commit object ids",), ("git merge-base",),
+            ("<baseline-oid>",), ("<candidate-oid>",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("non-ancestor",), ("blocks before dispatch",),
+            ("never",), ("substitute a merge-base",), ("widen the range",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("freezes",), ("exact baseline and candidate object ids",),
+            ("exact commit set",), ("net diff",), ("frozen inputs",),
+        ))
+        self.assertTrue(mentions_concepts(
+            self.delta, ("/parallel-code-review",), ("git-range freeze",),
+            ("<baseline-oid>...<candidate-oid>",), ("patch",), ("tree",), ("provenance",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("included changes",), ("only approved remediation",),
+            ("code",), ("tests",), ("documentation",), ("configuration",), ("generated changes",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("touches previously reviewed lines",), ("still part of the new delta",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("block the round before dispatch",), ("empty",),
+            ("no commits",), ("no net diff",), ("empty patch",),
+            ("not an ancestor",), ("unapproved or unrelated",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("merge commit",), ("only when",), ("approved remediation",),
+            ("content smuggling",), ("blocks",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("do not",), ("widen the range",), ("exclude",), ("approved changes",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("excluded by an exclusion",), ("fails the freeze",),
+            ("disappearing from review",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.delta, ("after freeze",), ("stale",), ("retry and reconciliation",),
+        ))
+
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("bound to",), ("recorded baseline",),
+            ("candidate object id",), ("commit set",), ("net diff",), ("inputs",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("any later change",), ("candidate object id",), ("delta",),
+            ("inapplicable",), ("blocks closure",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("content-preserving rebase",), ("different candidate object id",),
+            ("cannot reuse",), ("approval or report",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("never report",), ("old report",), ("changed code",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("prior dispatch",), ("remains consumed",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("next eligible incremental round",), ("full delta",),
+            ("recorded reviewed baseline",), ("new candidate object id",), ("remaining slot",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("replacement review",), ("consumes",), ("remaining slot",),
+            ("not a free retry",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("no slot remains",), ("stop",), ("fresh explicit authorization",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.replacement, ("inapplicable report",), ("preserved",), ("historical evidence",),
+            ("never rewritten",),
+        ))
+
+    def test_incremental_review_reuses_routed_tracks_freeze_and_preserves_reports(self):
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("existing routed review process",), ("unchanged",),
+            ("complete routed tracks",), ("route order",), ("review axes",),
+            ("report envelope",), ("freeze and provenance",), ("freshness",),
+            ("report-completeness",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("do not add",), ("remove",), ("reorder",), ("substitute",),
+            ("track",), ("different review skill",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("existing",), ("/parallel-code-review",), ("contract",),
+            ("adds no new track", "no new track"), ("standalone",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("every routed track",), ("same frozen delta bundle",),
+            ("attestation",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("requirements governing the approved remediation",),
+            ("prior reports",), ("historical findings being assessed",),
+            ("pinned requirement inputs",), ("old reports are evidence",),
+            ("not replacement reviews",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("historical finding",), ("claims to resolve", "claim"),
+            ("assess",), ("resolve",), ("approved delta",), ("not evidence",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("--require-requirements",), ("missing",), ("empty",),
+            ("whitespace-only",), ("not_assessed",), ("cannot pass",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("standards",), ("checks",), ("exclusions",), ("freshness",),
+            ("delta bundle",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("stale",), ("failed",), ("blocked",), ("incomplete",),
+            ("unverified",), ("not a complete current report",), ("cannot pass",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("preserve",), ("original complete track report",),
+            ("advisory observation",), ("immutable evidence",), ("track identity",),
+            ("route order",), ("native content",), ("finding order",),
+            ("native reported severity",), ("rationale",), ("observation text",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("do not",), ("merge",), ("remove",), ("rerank",),
+            ("reclassify",), ("regrade",), ("truncate",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.inputs, ("earlier reports",), ("history",), ("later round",), ("never rewrites",),
+        ))
+
+    def test_incremental_findings_are_causal_and_preexisting_advisories_stay_separate(self):
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("in scope",), ("approved delta",), ("introduces the defect",),
+            ("materially increases its exposure",), ("unchanged caller",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("regression",), ("materially exposed",), ("unchanged caller",),
+            ("current finding",), ("reported severity",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("surrounding context",), ("unchanged old code",),
+            ("not re-reviewed",), ("current scope",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("purely pre-existing defect",), ("untouched code",),
+            ("out-of-scope advisory observation",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("preserve",), ("verbatim text",), ("source track",),
+            ("report context",), ("native reported severity",), ("rationale",), ("evidence",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("display",), ("prominently",), ("separately",),
+            ("never",), ("relabel",), ("regrade",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("not a current finding",), ("historical finding",),
+            ("p2 deferred finding",), ("closure blocker",), ("not counted",),
+            ("separately authorized scope or mode",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("current findings",), ("ordinary rules",), ("reported severity",),
+            ("p0/p1",), ("blocks closure",), ("separate remediation approval",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("p2 finding",), ("ordinary deferred finding",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            self.attribution, ("incomplete",), ("blocked",), ("stale",),
+           ("supplies no current findings",),
+        ))
+
+    def test_incremental_rules_have_canonical_owner_and_navigable_links(self):
+        skill_text = self.skill_text
+        lifecycle = section(skill_text, "## root-run lifecycle")
+        final_review = section(skill_text, "## final review")
+        completion = section(skill_text, "## completion and report")
+        multi_root = normalized_doc(
+            skill_reference("spec-implement-loop", "multi-root-coordination.md")
+        )
+        tracking = section(multi_root, "## 5. track acceptance, closure, and rework")
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        manual_navigation = section(manual, "## canonical final-review navigation")
+
+        self.assertIn("| incremental_envelope |", lifecycle)
+        self.assertIn("| incremental_review |", lifecycle)
+        lifecycle_links = " ".join(lifecycle.split())
+        for anchor in (
+            "incremental-review-envelope-authorization",
+            "incremental-round-eligibility-and-dispatch",
+            "envelope-accounting-exhaustion-and-expiry",
+            "prospective-withdrawal-and-amendment",
+            "exact-delta-scope-baseline-and-freshness",
+            "changed-candidate-and-replacement-rounds",
+            "incremental-review-inputs-and-report-preservation",
+            "causal-attribution-and-advisory-observations",
+        ):
+            self.assertIn(
+                f"references/final-review-remediation.md#{anchor}",
+                lifecycle_links,
+            )
+        self.assertLess(lifecycle.index("| review |"), lifecycle.index("| incremental_review |"))
+        self.assertLess(lifecycle.index("| incremental_review |"), lifecycle.index("| root_status_sync |"))
+
+        self.assertIn(
+            "references/final-review-remediation.md#incremental-final-review-rounds",
+            final_review,
+        )
+        self.assertTrue(mentions_concepts(
+            final_review, ("incremental round",), ("--range <baseline-oid>...<candidate-oid>",),
+            ("manifest.scope.base",), ("manifest.scope.merge_base",), ("manifest.scope.head",),
+            ("--require-requirements",), ("manifest.input_status.requirements",),
+        ))
+        self.assertNotIn("default maximum of three", skill_text)
+        self.assertNotIn("consumes exactly one slot", skill_text)
+        self.assertNotIn("exceeding the allowance", skill_text)
+
+        self.assertTrue(sentence_with_concepts(
+            completion, ("incremental-review envelope",), ("final report",),
+            ("per-root accounting",), ("slots consumed",), ("remaining allowance",),
+            ("withdrawal or amendment",),
+        ))
+        self.assertTrue(sentence_with_concepts(
+            tracking, ("incremental",), ("each named root",), ("independently",),
+            ("never transfer",),
+        ))
+        self.assertIn("final-review-remediation.md#incremental-final-review-rounds", tracking)
+
+        for anchor in (
+            "incremental-final-review-rounds",
+            "incremental-review-envelope-authorization",
+            "incremental-round-eligibility-and-dispatch",
+            "envelope-accounting-exhaustion-and-expiry",
+            "prospective-withdrawal-and-amendment",
+            "exact-delta-scope-baseline-and-freshness",
+            "changed-candidate-and-replacement-rounds",
+            "incremental-review-inputs-and-report-preservation",
+            "causal-attribution-and-advisory-observations",
+        ):
+            self.assertIn(
+                f"../../skills/spec-implement-loop/references/final-review-remediation.md#{anchor}",
+                manual_navigation,
+            )
+
+    def test_manual_incremental_scenarios_cover_authorized_denied_withdrawn_amended_and_retried_paths(self):
+        manual = normalized_doc(
+            (ROOT / "tests" / "manual" / "spec-implement-loop.md").read_text(encoding="utf-8")
+        )
+        scenario = section(manual, "## incremental final-review rounds")
+
+        self.assertIn("disposable repository", scenario)
+        self.assertIn("user-visible /spec-implement-loop invocation", scenario)
+        self.assertIn("withhold issue or comment writes", scenario)
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("rounds 1, 2, and 3",), ("full accumulated change",), ("round 3",),
+            ("p0/p1",), ("final review spec",),
+            ("stops before another remediation or /to-tickets pass",),
+            ("no round 4 is dispatched",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("separately approves",), ("incremental-review envelope",),
+            ("default maximum of three",), ("different explicit allowance",),
+            ("roots a and b",), ("neither root can use the other root's allowance",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("round 4",), ("round 5",), ("round 6",), ("round 7",),
+            ("without another per-round approval request",), ("exhausted",),
+            ("proposed as a maximum of three",), ("numbering continues at 7",),
+            ("consumes exactly one slot",), ("transient runtime failure",),
+            ("same frozen request",), ("no additional slot",),
+            ("historical status",), ("return only p2 findings", "returns only p2 findings"),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("empty delta",), ("not an ancestor",), ("unapproved or unrelated",),
+            ("content outside the approved remediation commit set",),
+            ("blocks before dispatch",), ("consumes no slot",),
+            ("substituting a merge-base",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("content-preserving rebase",), ("inapplicable",),
+            ("never reported as covering the new candidate",),
+            ("remaining slot",), ("fresh explicit authorization",),
+            ("preserved as history",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("withdrawal",), ("already-dispatched round may finish",),
+            ("undispatched rounds stop",), ("appended authorization event",),
+            ("original approval is still intact",), ("existing completion checkpoint",),
+            ("reduce an allowance",), ("leaves zero remaining",),
+            ("fresh explicit number",), ("without transferring",),
+            ("re-add",), ("decline completion",), ("expires its unused slots",),
+        ))
+        self.assertTrue(mentions_concepts(
+            scenario,
+            ("unchanged caller",), ("current finding",), ("purely pre-existing defect",),
+            ("untouched code",), ("advisory observation",),
+            ("prominently and separately",), ("closure blocker",),
+            ("not counted as a current finding",), ("same complete routed tracks",),
+            ("--require-requirements",), ("separately authorized scope or mode",),
+            ("claims to resolve a historical finding",), ("not evidence of resolution",),
+        ))
+
+
 class ConventionalGitMessagesBehaviorTests(unittest.TestCase):
     def test_each_output_type_routes_to_an_existing_reference(self):
         text = skill("conventional-git-messages").lower()
@@ -3383,6 +3911,9 @@ class ContractCoverageTests(unittest.TestCase):
             "conventional-git-messages": (
                 ROOT / "tests" / "manual" / "conventional-git-messages.md"
             ).read_text(encoding="utf-8"),
+            "spec-implement-loop": (
+                ROOT / "tests" / "manual" / "spec-implement-loop.md"
+            ).read_text(encoding="utf-8"),
         }
         contracts = (
             (
@@ -3436,6 +3967,70 @@ class ContractCoverageTests(unittest.TestCase):
                     "pr-and-merge",
                     "## Multi-PR batch: multiple target bases",
                 ),
+            ),
+            (
+                "#403 ordinary stop and envelope authorization",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_ordinary_three_round_stop_and_envelope_authorization",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#403 eligibility and allowance accounting",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_dispatch_eligibility_and_allowance_accounting",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#403 withdrawal and amendment",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_withdrawal_and_amendment_are_append_only_and_prospective",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#403 delta scope and changed candidate",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_exact_delta_scope_and_changed_candidate_invalidation",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#403 routed-track reuse and report preservation",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_incremental_review_reuses_routed_tracks_freeze_and_preserves_reports",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#403 causal attribution and advisories",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_incremental_findings_are_causal_and_preexisting_advisories_stay_separate",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#403 canonical ownership and navigation",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_incremental_rules_have_canonical_owner_and_navigable_links",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
+            ),
+            (
+                "#403 manual incremental scenarios",
+                (
+                    IncrementalFinalReviewContractTests,
+                    "test_manual_incremental_scenarios_cover_authorized_denied_withdrawn_amended_and_retried_paths",
+                ),
+                ("spec-implement-loop", "## Incremental final-review rounds"),
             ),
         )
 
